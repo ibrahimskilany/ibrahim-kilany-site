@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume — Ibrahim Said Kilany</title>
+<meta name="claude:search" content="Interactive resume of a brand designer and art director. Visitors explore roles on a timeline from 2015 to today, filter by work type, open each role for details and download the PDF. Minimal Swiss style in black Helvetica on white with thin rules.">
+<style>
+@font-face{font-family:"HN";font-weight:500;src:local("Helvetica Neue Medium"),local("HelveticaNeue-Medium"),url(fonts/HelveticaNeue-Medium.woff2) format("woff2")}
+@font-face{font-family:"HN";font-weight:300;src:local("Helvetica Neue Light"),local("HelveticaNeue-Light"),url(fonts/HelveticaNeue-Light.woff2) format("woff2")}
+:root{color-scheme:light;--mute:#9a9a9a;--line:#e3e3e3;--f:"HN","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--g:16px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#fff;color:#000;font:300 15px/1.4 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+b,strong{font-weight:500}
+:focus-visible{outline:2px solid #000;outline-offset:3px}
+.u{text-transform:uppercase}
+.lbl{font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute)}
+.row{display:flex;justify-content:space-between;gap:16px}
+.rule{border-top:1px solid var(--line);padding-top:12px}
+
+.hd{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;padding:14px var(--g);background:linear-gradient(#fff 60%,rgba(255,255,255,0))}
+.hd a{font:500 14px/1 var(--f);text-transform:uppercase}
+.hd a+a{font-size:13px}
+
+main{padding:70px var(--g) 140px}
+h1{font:500 clamp(40px,6vw,88px)/.92 var(--f);letter-spacing:-.05em;margin:18px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;margin-top:40px;align-items:end}
+.lead{font:500 clamp(17px,1.6vw,21px)/1.22 var(--f);letter-spacing:-.015em;margin:0;max-width:44ch}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 20px}
+.kv dt{margin-bottom:6px}.kv dd{margin:0;font:500 12px/1.3 var(--f);text-transform:uppercase}
+.kv dd a{border-bottom:1px solid #000}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #000;font:500 11px/1 var(--f);text-transform:uppercase;transition:background .2s,color .2s}
+.btn:hover{background:#000;color:#fff}
+
+/* timeline */
+.tl{margin-top:90px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
+.chip{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;font:500 11px/1 var(--f);text-transform:uppercase;color:#666;transition:all .2s}
+.chip[aria-pressed=true]{background:#000;border-color:#000;color:#fff}
+.gantt{position:relative;padding:24px 0 22px}
+.axis{position:absolute;inset:0 0 0 var(--lab);pointer-events:none}
+.axis span{position:absolute;top:0;bottom:0;border-left:1px solid #f0f0f0;font:500 10px/1 var(--f);color:var(--mute);padding-left:4px}
+.now{position:absolute;top:14px;bottom:4px;border-left:1px dashed #000;pointer-events:none}
+.now:before{content:"Today";position:absolute;bottom:-16px;right:4px;font:500 9px/1 var(--f);text-transform:uppercase;white-space:nowrap}
+.bar{position:relative;display:grid;grid-template-columns:var(--lab) minmax(0,1fr);align-items:center;width:100%;text-align:left;min-height:34px;border-bottom:1px solid #f4f4f4}
+.bar .nm{font:500 11px/1.1 var(--f);text-transform:uppercase;padding-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
+.bar .tr{position:relative;height:100%}
+.bar i{position:absolute;top:50%;height:10px;margin-top:-5px;background:#000;min-width:6px;transition:background .2s,height .2s,margin .2s}
+.bar.ed i{background:repeating-linear-gradient(135deg,#000 0 2px,#fff 2px 5px);border:1px solid #000}
+.bar:hover i,.bar.on i{height:16px;margin-top:-8px}
+.gantt.has .bar:not(.on) .nm{color:#bbb}
+.gantt.has .bar:not(.on):not(.ed) i{background:#d6d6d6}
+.bar.off{display:none}
+
+.panel{margin-top:30px;border:1px solid #000;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:24px;align-items:start}
+.panel h3{font:500 clamp(24px,3vw,40px)/1 var(--f);letter-spacing:-.04em;margin:8px 0 6px}
+.panel p{margin:0;font-size:16px;max-width:52ch}
+.panel .d{text-align:right}
+.panel .d b{display:block;font-size:22px;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
+
+/* list */
+.xl{margin-top:90px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:grid;grid-template-columns:44px minmax(0,1.2fr) minmax(0,1fr) 150px 20px;gap:16px;align-items:baseline;padding:16px 0;cursor:pointer;font:500 13px/1.2 var(--f);text-transform:uppercase;letter-spacing:-.01em;transition:padding .25s}
+summary::-webkit-details-marker{display:none}
+summary:hover{padding-left:8px}
+summary .n,summary .dt{color:var(--mute);font-size:11px;font-variant-numeric:tabular-nums}
+summary .ro{font-weight:300;text-transform:none;letter-spacing:0;color:#444}
+summary .dt{text-align:right}
+summary:after{content:"+";font-weight:300;font-size:18px;line-height:.7;text-align:right}
+details[open] summary:after{content:"–"}
+.xb{display:grid;grid-template-columns:44px minmax(0,1.2fr) minmax(0,1fr);gap:16px;padding:0 0 20px;font-size:16px}
+.xb p{grid-column:2 / span 2;margin:0;max-width:60ch}
+.xb .tags{grid-column:2 / span 2;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.xb .tags span{font:500 10px/1 var(--f);text-transform:uppercase;border:1px solid var(--line);border-radius:12px;padding:6px 10px;color:#666}
+.xb a{grid-column:2 / span 2;margin-top:12px;justify-self:start;border-bottom:1px solid #000;font:500 11px/1.4 var(--f);text-transform:uppercase}
+
+/* skills */
+.sk{margin-top:90px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.sk ul{list-style:none;margin:14px 0 0;padding:0}
+.sk li{padding:9px 0;border-bottom:1px solid var(--line);font:500 13px/1.2 var(--f);text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
+.sk li span{font-weight:300;text-transform:none;color:#666}
+
+footer{margin-top:120px;display:flex;justify-content:space-between}
+
+.dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:clamp(12px,2.4vw,24px);background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 6px 30px rgba(0,0,0,.08);padding:0 18px;min-height:46px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+.dock a{display:flex;gap:4px;align-items:center;font:500 12px/1 var(--f);text-transform:uppercase;min-height:44px;white-space:nowrap}
+.dock sup{font-size:8px;color:var(--mute);font-weight:500;align-self:flex-start;margin-top:12px}
+.dock .clock{font:500 12px/1 var(--f);color:var(--mute);white-space:nowrap}
+
+@media(max-width:860px){
+ .top{grid-template-columns:minmax(0,1fr)}
+ .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel{grid-template-columns:minmax(0,1fr)}.panel .d{text-align:left}
+ summary{grid-template-columns:30px minmax(0,1fr) 20px}
+ summary .ro,summary .dt{display:none}
+ .xb{grid-template-columns:30px minmax(0,1fr)}.xb p,.xb .tags,.xb a{grid-column:2}
+ .sk{grid-template-columns:minmax(0,1fr);gap:30px}
+}
+@media(max-width:560px){.dock .clock{display:none}.dock{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+h1{text-transform:uppercase}
+</style>
+</head>
+<body>
+<header class="hd"><a href="index.html#home">Ibrahim Kilany</a><a href="index.html#home">← Back to home</a></header>
+
+<main>
+  <div class="row lbl"><span>(Resume) — Curriculum vitae</span><span>’26 — ’27</span></div>
+  <h1>Ibrahim Said Kilany</h1>
+
+  <section class="top">
+    <p class="lead">A multidisciplinary brand designer and strategist specialising in brand identity systems, typography and visual communication. Working at the intersection of strategy and design, I create purposeful, scalable identities that balance creative thinking with technical precision to deliver clear, impactful brand experiences.</p>
+    <div>
+      <dl class="kv">
+        <div><dt class="lbl">Email</dt><dd><a href="mailto:i_skilany@aucegypt.edu">i_skilany@aucegypt.edu</a></dd></div>
+        <div><dt class="lbl">Mobile</dt><dd><a href="tel:+201093759691">+20 109 375 9691</a></dd></div>
+        <div><dt class="lbl">Location</dt><dd>Cairo, Egypt</dd></div>
+        <div><dt class="lbl">Instagram</dt><dd><a href="https://www.instagram.com/ibrahims.kilany/" target="_blank" rel="noopener">@ibrahims.kilany ↗</a></dd></div>
+        <div><dt class="lbl">LinkedIn</dt><dd><a href="https://www.linkedin.com/in/ibrahim-kilany/" target="_blank" rel="noopener">ibrahim-kilany ↗</a></dd></div>
+        <div><dt class="lbl">WhatsApp</dt><dd><a href="https://wa.me/201093759691" target="_blank" rel="noopener">Send a message ↗</a></dd></div>
+      </dl>
+      <div class="acts"><a class="btn" href="resume.pdf" target="_blank" rel="noopener">Download PDF ↗</a><a class="btn" href="index.html#work">View my portfolio →</a><a class="btn" href="index.html#brief">Send a brief →</a></div>
+    </div>
+  </section>
+
+  <section class="tl" aria-label="Career timeline">
+    <div class="row lbl rule"><span>(01) Timeline — select a role</span><span id="cnt"></span></div>
+    <div class="chips" role="group" aria-label="Filter roles" id="chips"></div>
+    <div class="gantt" id="gantt"></div>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </section>
+
+  <section class="xl" aria-label="Experience">
+    <div class="row lbl rule"><span>(02) Experience</span><span>Newest first</span></div>
+    <div id="list"></div>
+  </section>
+
+  <section class="sk">
+    <div><div class="lbl rule">(03) Core capabilities</div><ul id="caps"></ul></div>
+    <div><div class="lbl rule">(04) Education</div><ul>
+      <li>The American University in Cairo <span>2015 – 2023</span></li>
+      <li>Graphic Design <span>Major</span></li>
+      <li>Architectural Design <span>Minor</span></li>
+      <li>MGPA <span>3.25</span></li></ul></div>
+    <div><div class="lbl rule">(05) Software &amp; languages</div><ul>
+      <li>Adobe Creative Cloud <span>Software</span></li>
+      <li>Microsoft Office <span>Software</span></li>
+      <li>Arabic <span>Native</span></li>
+      <li>English <span>Fluent</span></li></ul></div>
+  </section>
+
+  <footer class="lbl rule"><span>© 2026 Ibrahim Said Kilany</span><span>All rights reserved</span></footer>
+</main>
+
+<nav class="dock" aria-label="Main">
+  <a href="index.html#home"><sup>01</sup>Home</a>
+  <a href="index.html#work"><sup>02</sup>Work</a>
+  <a href="index.html#about"><sup>03</sup>About</a>
+  <a href="index.html#brief"><sup>04</sup>Brief</a>
+  <a href="index.html#contact"><sup>05</sup>Contact</a>
+  <span class="clock" id="clock">CAI --:-- --</span>
+</nav>
+
+<script>
+{
+const X=[
+{c:"TGP International",g:"Egypt",r:"Senior Brand Designer / Art Director",t:["Hybrid"],s:"11/2026",e:"",d:"Developing and directing visual identities and creative assets across diverse brands."},
+{c:"Binnerstudio",g:"Egypt",r:"Art Director",t:["Remote","Part-time"],s:"02/2026",e:"11/2026",d:"Contributed to the visual direction of luxury product and architectural projects."},
+{c:"Aimstyle",g:"UAE",r:"Art Director",t:["Remote","Full-time"],s:"04/2026",e:"09/2026",d:"Assisted in the conceptualisation and execution of visual assets for diverse brand identities."},
+{c:"7th Avenue",g:"KSA",r:"Design Management Partner",t:["Hybrid","Full-time"],s:"11/2022",e:"04/2026",d:"Led design teams on brand strategy and governmental projects.",p:"7th-avenue"},
+{c:"Social & Co.",g:"KSA",r:"Senior Brand Designer",t:["Hybrid","Part-time"],s:"09/2024",e:"02/2026",d:"Directed brand identity and strategic design for print and digital media."},
+{c:"NineEleven",g:"Egypt",r:"Senior Brand Designer",t:["Remote","Part-time"],s:"05/2025",e:"01/2026",d:"Led brand identity projects and strategic solutions for multi-platform presence."},
+{c:"GoMyCode",g:"Egypt & worldwide",r:"Graphic Design Instructor",t:["Hybrid","Part-time"],s:"10/2022",e:"03/2025",d:"Taught graphic design fundamentals and Adobe Illustrator to diverse students."},
+{c:"Cyan Boutique",g:"Egypt",r:"Graphic Designer",t:["Onsite","Full-time"],s:"01/2022",e:"09/2022",d:"Developed tailored creative solutions for diverse client-based assignments."},
+{c:"Clakett",g:"Egypt",r:"Graphic Designer",t:["Remote","Full-time"],s:"06/2021",e:"01/2022",d:"Managed visual direction for campaigns including Actor’s Carnival and the Clakett app."},
+{c:"TICR",g:"USA",r:"Design Intern",t:["Remote","Full-time"],s:"11/2019",e:"04/2021",d:"Executed design and layout for various professional assignments."},
+{c:"The American University in Cairo",g:"Egypt",r:"BA Graphic Design, Architectural Design minor",t:["Education"],s:"08/2015",e:"05/2023",d:"Graphic Design major with an Architectural Design minor. MGPA 3.25.",ed:1}
+];
+const CAPS=["Creative art direction","Brand identity design","Strategic brand development","Visual systems & guidelines","Naming & brand architecture","Creative leadership","Client partnership","Bilingual branding (Arabic | English)"];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const now=new Date();
+const num=s=>{if(!s)return now.getFullYear()+now.getMonth()/12;const[m,y]=s.split("/").map(Number);return y+(m-1)/12};
+const lab=s=>s||"Present";
+const span=x=>{const a=num(x.s),b=num(x.e)+(x.e?1/12:0),mo=Math.max(1,Math.round((b-a)*12)),y=Math.floor(mo/12),m=mo%12;return(y?y+" yr"+(y>1?"s":""):"")+(y&&m?" ":"")+(m?m+" mo":"")};
+const Y0=2015,Y1=2027.5;
+const pct=v=>((v-Y0)/(Y1-Y0)*100).toFixed(2)+"%";
+
+/* filters */
+const F=["All","Full-time","Part-time","Remote","Hybrid","Onsite","Education"];
+let f="All",sel=0;
+$("#chips").innerHTML=F.map(n=>`<button class="chip" type="button" aria-pressed="${n===f}" data-f="${n}">${n}</button>`).join("");
+
+/* gantt */
+const g=$("#gantt");
+g.style.setProperty("--lab",innerWidth<600?"120px":"240px");
+const yrs=[];for(let y=Y0;y<=2027;y++)yrs.push(y);
+g.innerHTML=`<div class="axis">${yrs.map(y=>`<span style="left:${pct(y)}">${innerWidth<600?"’"+String(y).slice(2):y}</span>`).join("")}<div class="now" style="left:${pct(num(""))}"></div></div>`+
+X.map((x,i)=>`<button class="bar${x.ed?" ed":""}" type="button" data-i="${i}" aria-label="${esc(x.c)}, ${esc(x.r)}, ${lab(x.s)} to ${lab(x.e)}"><span class="nm">${esc(x.c)}</span><span class="tr"><i style="left:${pct(num(x.s))};width:calc(${pct(num(x.e)+(x.e?1/12:0))} - ${pct(num(x.s))})"></i></span></button>`).join("");
+addEventListener("resize",()=>g.style.setProperty("--lab",innerWidth<600?"120px":"240px"));
+
+function panel(i){
+  const x=X[i];
+  $("#panel").innerHTML=`<div><span class="lbl">${esc(x.g)} · ${x.t.map(esc).join(" · ")}</span><h3>${esc(x.c)}</h3><span>${esc(x.r)}</span></div><p>${esc(x.d)}${x.p?` <a href="index.html#${x.p}" style="border-bottom:1px solid #000;font-weight:500">See the 7th Avenue case study →</a>`:""}</p><div class="d"><span class="lbl">${lab(x.s)} – ${lab(x.e)}</span><b>${span(x)}</b></div>`;
+}
+function draw(){
+  const vis=X.map(x=>f==="All"||x.t.includes(f));
+  g.querySelectorAll(".bar").forEach((b,i)=>{b.classList.toggle("off",!vis[i]);b.classList.toggle("on",i===sel)});
+  g.classList.add("has");
+  document.querySelectorAll("#list details").forEach((d,i)=>d.hidden=!vis[i]);
+  $("#cnt").textContent=vis.filter(Boolean).length+" of "+X.length;
+  if(!vis[sel]){sel=vis.indexOf(true);if(sel<0)sel=0;g.querySelectorAll(".bar").forEach((b,i)=>b.classList.toggle("on",i===sel))}
+  panel(sel);
+}
+g.addEventListener("click",e=>{const b=e.target.closest(".bar");if(!b)return;sel=+b.dataset.i;draw();const d=document.querySelectorAll("#list details")[sel];});
+g.addEventListener("pointerover",e=>{const b=e.target.closest(".bar");if(b&&matchMedia("(hover:hover)").matches){panel(+b.dataset.i)}});
+g.addEventListener("pointerleave",()=>panel(sel));
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;f=b.dataset.f;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));draw()});
+
+/* list */
+$("#list").innerHTML=X.map((x,i)=>`<details${i===0?" open":""}><summary><span class="n">${String(i+1).padStart(2,"0")}</span><span>${esc(x.c)} — ${esc(x.g)}</span><span class="ro">${esc(x.r)}</span><span class="dt">${lab(x.s)} – ${lab(x.e)}</span></summary><div class="xb"><p>${esc(x.d)}</p><div class="tags">${[...x.t,span(x)].map(t=>`<span>${esc(t)}</span>`).join("")}</div>${x.p?`<a href="index.html#${x.p}">See the case study →</a>`:""}</div></details>`).join("");
+$("#caps").innerHTML=CAPS.map(c=>`<li>${esc(c)}</li>`).join("");
+document.querySelectorAll("#list details").forEach((d,i)=>d.addEventListener("toggle",()=>{if(d.open){sel=i;draw()}}));
+
+draw();
+
+const clk=()=>{try{$("#clock").textContent="CAI "+new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date())}catch(e){}};
+clk();setInterval(clk,15000);
+}
+</script>
+</body>
+</html>

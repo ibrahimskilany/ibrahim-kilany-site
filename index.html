@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ibrahim Said Kilany</title>
+<meta name="claude:search" content="Portfolio website of a brand designer and art director. Visitors drag around an endless white grid of project images, open each project's case study, browse a work list, read about the designer, fill in a project brief, read a resume and find contact details. Minimal Swiss style in black Helvetica on white with crop marks, coordinates and a floating bottom menu.">
+<style>
+/* Portfolio typeface: Helvetica Neue (Bold / Medium / Light), as used in the PDF portfolio.
+   To serve your own licensed web font files, drop them in /fonts with these names. */
+@font-face{font-family:"HN";font-weight:500;src:local("Helvetica Neue Medium"),local("HelveticaNeue-Medium"),url(fonts/HelveticaNeue-Medium.woff2) format("woff2")}
+@font-face{font-family:"HN";font-weight:300;src:local("Helvetica Neue Light"),local("HelveticaNeue-Light"),url(fonts/HelveticaNeue-Light.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#fff;--ink:#000;--mute:#9a9a9a;--faint:#c9c9c9;--line:#ececec;
+--f:"HN","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--g:16px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:300 15px/1.4 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+img{display:block;max-width:100%}
+figure{margin:0}
+.u{text-transform:uppercase}
+.b,b,strong{font-weight:500}.m{font-weight:500}
+.mute{color:var(--mute)}
+:focus-visible{outline:2px solid #000;outline-offset:3px}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:50;background:#fff;display:flex;align-items:center;padding:0 var(--g);transition:opacity .6s}
+#loader .n{font:500 14px/1 var(--f);text-transform:uppercase;letter-spacing:0}
+#loader .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 14px/1 var(--f);font-variant-numeric:tabular-nums}
+#loader.out{opacity:0;pointer-events:none}
+
+/* ---------- chrome ---------- */
+.hd{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;padding:14px var(--g);pointer-events:none;color:#fff;mix-blend-mode:difference}
+.hd a,.hd button{pointer-events:auto}
+.logo{font:500 14px/1 var(--f);text-transform:uppercase;letter-spacing:0}
+.tag{font:500 12px/1.15 var(--f);text-transform:uppercase;text-align:right;letter-spacing:0}
+.tag span{display:block}
+.coord{position:fixed;top:58px;z-index:20;font:500 10px/1 var(--f);font-variant-numeric:tabular-nums;color:#000}
+.coord i{font-style:normal;color:var(--mute);margin-right:3px}
+#cx{left:var(--g)}#cy{right:var(--g)}
+.foot{position:fixed;bottom:22px;z-index:20;font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute)}
+#scale{left:var(--g)}#scale:before{content:"";display:block;width:100px;height:6px;border:1px solid #000;border-top:0;margin-bottom:8px}
+#speed{right:var(--g)}#speed b{color:#000;font-variant-numeric:tabular-nums}
+.back{display:none;font:500 13px/1 var(--f);text-transform:uppercase;letter-spacing:0}
+body:not(.on-index) .tag,body:not(.on-index) .coord,body:not(.on-index) .foot{display:none}
+body:not(.on-index) .back{display:block}
+
+/* ---------- menu ---------- */
+.dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(520px,calc(100% - 24px))}
+.menu{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,24px);background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 6px 30px rgba(0,0,0,.08);padding:0 18px;min-height:46px;width:max-content;max-width:100%;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.menu button{display:flex;align-items:center;gap:4px;font:500 12px/1 var(--f);text-transform:uppercase;letter-spacing:0;min-height:44px;white-space:nowrap}
+.menu sup{font-size:8px;color:var(--mute);font-weight:500;align-self:flex-start;margin-top:12px}
+.menu button.on:before{content:"";width:4px;height:4px;border-radius:50%;background:#000}
+.clock{font:500 12px/1 var(--f);color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{position:absolute;left:0;right:0;bottom:calc(100% + 8px);background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.1);padding:16px;max-height:calc(100dvh - 120px);overflow:auto;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .3s,transform .3s}
+.card.open{opacity:1;transform:none;pointer-events:auto}
+.card .top{display:flex;justify-content:space-between;font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);margin-bottom:26px}
+.card .lead{font:500 15px/1.12 var(--f);letter-spacing:-.025em;margin:0 0 18px}
+.card hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.card dt{font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.card dd{margin:0 0 16px;font:500 11px/1.25 var(--f);text-transform:uppercase;letter-spacing:-.01em}
+.card dd small{display:block;font-weight:300;color:#555}
+.card a.lk{border-bottom:1px solid #000}
+.card .fine{display:flex;justify-content:space-between;font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);margin-top:6px}
+
+/* ---------- index (infinite grid) ---------- */
+#index{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#index.drag{cursor:grabbing}
+#lines{position:absolute;inset:0;pointer-events:none}
+.tile{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;will-change:transform}
+.tile .lb{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;width:var(--iw);font:500 9.5px/1 var(--f);text-transform:uppercase;color:var(--faint);margin-bottom:9px;transition:color .25s}
+.tile .lb span{overflow:hidden;text-overflow:ellipsis}.tile .lb span:first-child{flex:none}
+.tile .im{position:relative}
+.tile img{max-width:var(--iw);max-height:var(--ih);width:auto;height:auto;-webkit-user-drag:none;background:#f3f3f3;transition:opacity .4s}
+.tile .cap{position:absolute;left:0;right:0;top:calc(100% + 8px);font:500 9.5px/1 var(--f);text-transform:uppercase;color:var(--mute);opacity:0;transition:opacity .25s;white-space:nowrap;text-align:center}
+.tile:hover .lb{color:#000}.tile:hover .cap{opacity:1}
+.marks{position:relative}
+.marks:after{content:"";position:absolute;inset:-9px;pointer-events:none;opacity:0;transition:opacity .25s;
+background:linear-gradient(#000,#000) 0 0/9px 1px,linear-gradient(#000,#000) 0 0/1px 9px,linear-gradient(#000,#000) 100% 0/9px 1px,linear-gradient(#000,#000) 100% 0/1px 9px,linear-gradient(#000,#000) 0 100%/9px 1px,linear-gradient(#000,#000) 0 100%/1px 9px,linear-gradient(#000,#000) 100% 100%/9px 1px,linear-gradient(#000,#000) 100% 100%/1px 9px;background-repeat:no-repeat}
+.tile:hover .marks:after,.marks.show:after{opacity:1}
+
+#peekn{position:fixed;z-index:25;left:0;top:0;width:300px;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;background:#efefef;font:500 11px/1 var(--f);text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .2s}
+#peekn.on{opacity:1}
+.ndas{margin-top:64px}
+.ndn{margin:14px 0 0;max-width:520px;font:300 13px/1.35 var(--f);color:#555}
+#wln{margin-top:22px}
+.wr.nda .n,.wr.nda span:nth-child(2){color:inherit}
+.tile .ph{width:var(--iw);display:flex;align-items:center;justify-content:center;background:#ececec;color:#8a8a8a;font:500 9.5px/1 var(--f);text-transform:uppercase;white-space:nowrap;transition:color .25s,background .25s}
+.tile.nda:hover .ph{background:#e2e2e2;color:#000}
+.ndp{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.ndp[hidden]{display:none}
+.nd-bg{position:absolute;inset:0;background:rgba(255,255,255,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.nd-box{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.12);padding:16px 18px 18px}
+.nd-box .top{display:flex;justify-content:space-between;align-items:center;font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);margin-bottom:22px}
+.nd-x{font:500 10px/1 var(--f);text-transform:uppercase;min-height:32px}.nd-x:focus:not(:focus-visible){outline:none}
+.nd-box h2{font:500 clamp(22px,3vw,30px)/1 var(--f);letter-spacing:-.04em;margin:0 0 18px}
+.nd-c{font:300 14px/1.4 var(--f);margin:18px 0 22px}
+.nd-a{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.nd-a .send{min-height:46px;padding:0 24px}
+.nd-b{font:500 11px/1 var(--f);text-transform:uppercase;border-bottom:1px solid #000;padding-bottom:2px}
+.nd-f{margin:18px 0 0}
+body.nda-open{overflow:hidden}
+h1,.next h2,.nd-box h2{text-transform:uppercase}
+/* ---------- pages ---------- */
+.view{display:none}
+.page{position:relative;min-height:100%;padding:70px var(--g) 120px;background:#fff}
+.lbl{font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute)}
+.row{display:flex;justify-content:space-between;gap:16px}
+h1.big{font:500 clamp(40px,6vw,88px)/.92 var(--f);letter-spacing:-.05em;margin:18px 0 0}
+.rule{border-top:1px solid #e3e3e3;padding-top:12px}
+
+/* work list */
+.wl{margin-top:40px;border-top:1px solid #e3e3e3}
+.wr{display:grid;grid-template-columns:60px minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,.7fr) 60px;gap:16px;align-items:baseline;padding:16px 0 14px;border-bottom:1px solid #e3e3e3;font:500 13px/1.2 var(--f);text-transform:uppercase;letter-spacing:-.02em;transition:padding .3s,color .3s}
+.wr .n,.wr .y{color:var(--mute);font-size:11px}
+.wr .s{font-weight:300;text-transform:none;letter-spacing:0;color:#555}
+.wr .y{text-align:right}
+.wl:hover .wr{color:#bbb}.wl:hover .wr:hover{color:#000;padding-left:10px}
+#peek{position:fixed;z-index:25;width:300px;pointer-events:none;opacity:0;transition:opacity .2s;left:0;top:0}
+#peek.on{opacity:1}
+.clients{margin-top:90px}
+.cg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:28px;--s:1}
+.cl{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:481/233;color:inherit;text-decoration:none}
+.cl img{width:calc(var(--w)*var(--s)*1%);max-width:90%;height:auto;mix-blend-mode:multiply;transition:transform .35s,opacity .35s}
+.cl .nm{position:absolute;left:10px;right:10px;bottom:6px;display:flex;justify-content:space-between;gap:6px;font:500 9px/1 var(--f);text-transform:uppercase;color:var(--mute);opacity:0;transition:opacity .25s;white-space:nowrap}
+.cl .nm span:first-child{overflow:hidden;text-overflow:ellipsis}
+a.cl::before,a.cl::after{content:"";position:absolute;width:9px;height:9px;opacity:0;transition:opacity .25s;border:0 solid #000}
+a.cl::before{left:8px;top:8px;border-width:1px 0 0 1px}a.cl::after{right:8px;top:8px;border-width:1px 1px 0 0}
+a.cl:hover img,a.cl:focus-visible img{transform:scale(1.06)}
+a.cl:hover .nm,a.cl:focus-visible .nm,a.cl:hover::before,a.cl:hover::after,a.cl:focus-visible::before,a.cl:focus-visible::after{opacity:1}
+.cg:has(a.cl:hover) .cl:not(:hover) img{opacity:.3}
+a.cl:focus-visible{outline:none}
+.ckey{display:flex;gap:18px;justify-content:flex-end;margin-top:14px}
+@media(max-width:900px){.cg{grid-template-columns:repeat(4,minmax(0,1fr));--s:1.2}}
+@media(max-width:520px){.cg{grid-template-columns:repeat(3,minmax(0,1fr));--s:1.4}.cl .nm{display:none}.ckey{justify-content:flex-start}}
+.disc{max-width:760px;margin-top:60px;color:#666;font-size:13px}
+
+/* project */
+.pj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:22px}
+.pj .meta{position:sticky;top:70px}
+.pj h1{font:500 clamp(36px,5vw,72px)/.95 var(--f);letter-spacing:-.05em;margin:0 0 40px}
+.mt{border-top:1px solid #e3e3e3}
+.mt div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid #e3e3e3;font:500 10.5px/1.2 var(--f);text-transform:uppercase}
+.mt dt{color:var(--mute)}.mt dd{margin:0}
+.fig .cp{display:flex;justify-content:space-between;font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);margin-top:12px}
+.fig .marks:after{opacity:1}
+.txt h3{font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.txt p{font:500 15px/1.22 var(--f);letter-spacing:-.015em;margin:0 0 30px;max-width:46ch}
+.figs{margin-top:110px}
+.fl{display:flex;flex-direction:column;gap:clamp(60px,9vw,140px);margin-top:70px}
+.fl .fig{width:100%}
+.fl .w-l{width:62%}.fl .w-r{width:52%;margin-left:auto}.fl .w-c{width:72%;margin:0 auto}
+.next{display:block;margin-top:120px;border-top:1px solid #e3e3e3;padding-top:12px}
+.nx{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:28px}
+.nx div{display:flex;flex-direction:column;gap:18px}
+.next h2{font:500 clamp(32px,4.4vw,64px)/.95 var(--f);letter-spacing:-.05em;margin:0;transition:transform .4s}
+.next .go{font:500 11px/1 var(--f);text-transform:uppercase}
+.next:hover h2{transform:translateX(8px)}
+.next img{width:100%;aspect-ratio:16/10;object-fit:cover}
+
+/* brief */
+.bf{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:48px;align-items:start}
+.bf .intro{position:sticky;top:70px}
+.bf .intro p{font-size:16px;color:#444;max-width:40ch;margin:0 0 18px}
+.bf h1{font:300 clamp(34px,4.6vw,64px)/1.02 var(--f);letter-spacing:-.035em;margin:0 0 28px}
+.ph{display:flex;align-items:center;gap:10px}
+.ph select{appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z'/%3E%3C/svg%3E") no-repeat right 2px center;font:300 17px/1.35 var(--f);color:#000;padding:8px 18px 8px 0;max-width:46%;cursor:pointer}
+.ph input{flex:1}
+.q input[type=date]{display:block;width:100%;border:0;background:none;font:300 17px/1.35 var(--f);padding:8px 0;color:#000;outline:none;min-height:44px}
+.dw{position:relative;display:flex;align-items:center}
+.dw input[type=text]{flex:1}
+.cal{display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:#000;opacity:.8}.cal:hover{opacity:1}
+.q input.dpick{position:absolute;right:0;bottom:0;width:44px;height:44px;min-height:0;padding:0;opacity:0;pointer-events:none}
+.derr{display:block;font:500 10px/1.3 var(--f);text-transform:uppercase;color:#c00;min-height:0}
+.q{border-bottom:1px solid #000;padding:0 0 4px;margin-bottom:26px}
+.q.nb{border:0}
+.q>label:not(.opt),.q>.ql{display:block;font:500 13px/1.2 var(--f);text-transform:uppercase;letter-spacing:.01em;margin-bottom:6px}
+.q .hint{font-size:14px;color:#555;margin:0 0 6px}
+.q input[type=text],.q input[type=email],.q input[type=tel],.q textarea{display:block;width:100%;border:0;background:none;font:300 17px/1.35 var(--f);padding:8px 0;color:#000;outline:none;resize:vertical}
+.q textarea{min-height:90px}
+.opt{display:flex;align-items:center;gap:12px;font:300 17px/1.2 var(--f);min-height:38px;cursor:pointer}
+.opt input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:1px solid #000;margin:0;flex:none;display:grid;place-content:center;cursor:pointer}
+.opt input[type=radio]{border-radius:50%}
+.opt input:checked:before{content:"";width:12px;height:12px;background:#000}
+.opt input[type=radio]:checked:before{border-radius:50%}
+.opt input:focus-visible{outline:2px solid #000;outline-offset:2px}
+.rng input{width:100%;margin:22px 0 8px;accent-color:#000;height:28px}
+.rng .row{font:300 14px/1 var(--f);color:#555}
+.rng output{display:block;font:500 22px/1 var(--f);letter-spacing:-.03em;margin-top:6px}
+.send:disabled{opacity:.5;cursor:wait}
+.send{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 34px;border:1px solid #000;font:500 13px/1 var(--f);text-transform:uppercase;transition:background .25s,color .25s}
+.send:hover{background:#000;color:#fff}
+.err{color:#c00;font-size:13px;margin-top:10px;min-height:1em}
+#done{display:none;border:1px solid #000;padding:22px;margin-top:20px}
+#done.on{display:block}
+#done pre{white-space:pre-wrap;font:300 13px/1.45 var(--f);background:#f6f6f6;padding:14px;max-height:280px;overflow:auto}
+#done .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.small{font:500 11px/1 var(--f);text-transform:uppercase;border:1px solid #000;min-height:44px;padding:0 16px;display:inline-flex;align-items:center}
+
+footer.sf{margin-top:120px;display:flex;justify-content:space-between;font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);border-top:1px solid #e3e3e3;padding-top:12px}
+
+@media(max-width:860px){
+ .pj{grid-template-columns:minmax(0,1fr)}
+ .pj .meta{position:static}
+ .pj h1{margin-bottom:24px}
+ .bf{grid-template-columns:minmax(0,1fr)}
+ .bf .intro{position:static}
+ .wr{grid-template-columns:36px minmax(0,1fr) 58px}.wr .y{white-space:nowrap}
+ .wr .s,.wr .r{display:none}
+ .fl .w-l,.fl .w-r,.fl .w-c{width:100%}
+ .nx{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+ #peek,#peekn{display:none}
+}
+@media(max-width:560px){
+ .tag{font-size:10px}.clock{display:none}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .menu{padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="on-index">
+
+<div id="loader"><span class="n">Ibrahim Said Kilany</span><span class="c" id="lc">000</span></div>
+
+<header class="hd">
+  <a class="logo" href="#home">Ibrahim Kilany</a>
+  <div class="tag"><span>Brand identities, systems &amp; stories.</span><span>Brand identity · Art direction · Packaging</span><span>New Cairo → Worldwide</span></div>
+  <a class="back" href="#home">← Back to home</a>
+</header>
+<div class="coord" id="cx"><i>X</i><span>+0000.00</span></div>
+<div class="coord" id="cy"><i>Y</i><span>+0000.00</span></div>
+<div class="foot" id="scale">100 px — drag to explore</div>
+<div class="foot" id="speed">Speed <b>00.0</b></div>
+
+<!-- INDEX -->
+<main id="index" class="view" aria-label="Home: project grid, drag to explore"><div id="lines"></div><div id="tiles"></div></main>
+
+<!-- WORK -->
+<section id="work" class="view page">
+  <div class="row lbl"><span>(Work) — Selected projects</span><span id="wcount"></span></div>
+  <h1 class="big">Work</h1>
+  <div class="wl" id="wl"></div>
+  <div class="ndas">
+    <div class="row lbl rule"><span>(NDA) — Under NDA</span><span id="ncount"></span></div>
+    <p class="ndn">Work under non-disclosure agreements, listed without client names or images. Details are available on request.</p>
+    <div class="wl" id="wln"></div>
+  </div>
+  <div class="clients">
+    <div class="row lbl rule"><span>(Clients) — Selected clients</span><span>2022 — 2026</span></div>
+    <div class="cg" id="cg"></div>
+    <div class="ckey lbl"><span>↗ Client website</span><span>→ Case study</span></div>
+  </div>
+  <p class="disc">Some projects featured here were developed in collaboration with agencies, studios and creative partners, and may be subject to confidentiality, ownership or client restrictions that prevent them from being presented in full. Where applicable, selected visual excerpts are included solely to show my creative contribution, design approach and visual capabilities, with full respect for the intellectual property, confidentiality and ownership rights of the respective agencies, studios and clients.</p>
+  <footer class="sf"><span>© 2026 Ibrahim Said Kilany</span><span>All rights reserved</span></footer>
+</section>
+<img id="peek" alt="">
+<div id="peekn" aria-hidden="true">Under NDA — request access →</div>
+<div id="nda" class="ndp" role="dialog" aria-modal="true" aria-labelledby="nda-t" hidden><div class="nd-bg" data-close></div><div class="nd-box"></div></div>
+
+<!-- PROJECT -->
+<article id="project" class="view page"></article>
+
+<!-- BRIEF -->
+<section id="brief" class="view page">
+  <div class="row lbl" style="margin-bottom:22px"><span>(Brief) — New project</span><span>Reply within 1 working day</span></div>
+  <div class="bf">
+    <div class="intro">
+      <h1>Fill in the brief and I’ll get in touch</h1>
+      <p>The more you share, the more precise my proposal can be. Only name, email and company are required; everything else helps.</p>
+    </div>
+    <form id="bform" novalidate>
+      <div class="q"><label for="b-name">Name *</label><input id="b-name" type="text" autocomplete="name" required></div>
+      <div class="q"><label for="b-email">Email *</label><input id="b-email" type="email" autocomplete="email" required></div>
+      <div class="q"><label for="b-phone">Phone</label><div class="ph"><select id="b-cc" aria-label="Country code"></select><input id="b-phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="000 000 0000"></div></div>
+      <div class="q"><label for="b-company">Company / brand *</label><input id="b-company" type="text" autocomplete="organization" required></div>
+      <div class="q"><label for="b-links">Website / social links</label><input id="b-links" type="text"></div>
+      <div class="q nb" id="b-need"><span class="ql">What do you need?</span></div>
+      <div class="q nb" id="b-stage"><span class="ql">Where is the brand today?</span></div>
+      <div class="q"><label for="b-about">What does the brand do?</label><p class="hint">The product or service, the market it lives in and what makes it different.</p><textarea id="b-about"></textarea></div>
+      <div class="q"><label for="b-aud">Target audience</label><p class="hint">Who should the brand speak to? And yes, “everyone aged 6 to 60, any income” doesn’t really count as an answer here.</p><textarea id="b-aud"></textarea></div>
+      <div class="q nb" id="b-where"><span class="ql">Where will the brand live?</span></div>
+      <div class="q nb" id="b-strat"><span class="ql">Do you need strategy?</span></div>
+      <div class="q nb rng"><label for="b-budget">Budget (USD)</label>
+        <p class="hint">Knowing the range you’re ready to invest lets me propose the right scope, process and deliverables. If you don’t know your budget, a rough range is fine.</p>
+        <input id="b-budget" type="range" min="1000" max="50000" step="500" value="12000">
+        <div class="row"><span>$1,000</span><span>$50,000+</span></div>
+        <output id="b-bval" for="b-budget">$12,000</output>
+      </div>
+      <div class="q"><label for="b-refs">References</label><p class="hint">Brands, identities or images you like, as links.</p><textarea id="b-refs"></textarea></div>
+      <div class="q"><label for="b-mat">Project materials</label><p class="hint">Links to any existing logo, guidelines or decks (Drive, Dropbox, WeTransfer).</p><input id="b-mat" type="text"></div>
+      <div class="q nb" id="b-tender"><span class="ql">Is it a pitch or tender?</span></div>
+      <div class="q"><label for="b-dead-t">Deadline</label><div class="dw"><input id="b-dead-t" type="text" inputmode="numeric" placeholder="dd/mm/yy" maxlength="8" autocomplete="off" aria-describedby="b-dead-e"><button type="button" class="cal" id="b-cal" aria-label="Choose a date from the calendar"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M2.5 4.5h13v11h-13zM2.5 8h13M6 2.5v3.5M12 2.5v3.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><input id="b-dead" type="date" tabindex="-1" aria-hidden="true" class="dpick"></div><span class="derr" id="b-dead-e" aria-live="polite"></span></div>
+      <div class="q"><label for="b-market">Market / region</label><input id="b-market" type="text" placeholder="e.g. KSA, UAE, Egypt"></div>
+      <div class="q"><label for="b-com">Comments</label><textarea id="b-com"></textarea></div>
+      <input type="text" name="_honey" id="b-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <button class="send" type="submit" id="bsend">Send brief</button>
+      <p class="err" id="berr" role="alert"></p>
+      <div id="done" aria-live="polite">
+        <div id="d-sent" hidden><p class="m u" style="margin:0 0 8px">Brief sent — thank you</p>
+        <p style="margin:0 0 12px">It has reached my inbox. I’ll reply within 1 working day. A copy of what you sent is below.</p></div>
+        <div id="d-manual"><p class="m u" style="margin:0 0 8px">Your brief is ready</p>
+        <p style="margin:0 0 12px">It couldn’t be sent automatically from here. Press <b>Open in email</b> to send it from your mail app, or copy it and send it to <b>i_skilany@aucegypt.edu</b>.</p></div>
+        <pre id="bsum"></pre>
+        <div class="acts" id="d-acts"><a class="small" id="bmail" href="#">Open in email ↗</a><button class="small" type="button" id="bcopy">Copy brief</button></div>
+      </div>
+    </form>
+  </div>
+  <footer class="sf"><span>© 2026 Ibrahim Said Kilany</span><span>All rights reserved</span></footer>
+</section>
+
+<!-- DOCK -->
+<nav class="dock" aria-label="Main">
+  <div class="card" id="c-about" role="dialog" aria-label="About">
+    <div class="top"><span>(About) — Profile</span><span>Art Director</span></div>
+    <p class="lead">A multidisciplinary brand designer specialised in brand identity systems, typography and visual communication. A designer with an architect’s mindset: I balance creative thinking with technical precision to build clear, purposeful, scalable identities.</p>
+    <p style="margin:0 0 4px;font-size:13px;color:#444">Design isn’t just about making things look good; it’s about telling a brand’s story with clarity and intention. Every element, from typography to colour and spatial rhythm, serves to express a brand’s core values with precision and depth.</p>
+    <hr>
+    <div class="two">
+      <dl>
+        <dt>Services</dt>
+        <dd>Brand identity design<br>Visual strategy<br>Logo design<br>Packaging design<br>Digital brand assets<br>Typography &amp; layout<br>Editorial design</dd>
+        <dt>Education</dt>
+        <dd>The American University in Cairo<small>BA Graphic Design, Architectural Design minor · 2015 – 2023</small></dd>
+      </dl>
+      <dl>
+        <dt>Experience</dt>
+        <dd>TGP International, Egypt<small>Senior Brand Designer / Art Director · 11/2026 – present</small></dd>
+        <dd>Binnerstudio, Egypt<small>Art Director · 02/2026 – 11/2026</small></dd>
+        <dd>Aimstyle, UAE<small>Art Director · 04/2026 – 09/2026</small></dd>
+        <dd>7th Avenue, KSA<small>Design Management Partner · 11/2022 – 04/2026</small></dd>
+        <dd><a class="lk" href="resume.html">Full resume →</a></dd>
+        <dt>Based in</dt>
+        <dd>New Cairo, Egypt → Worldwide</dd>
+      </dl>
+    </div>
+    <div class="fine"><span>© 2026 Ibrahim Said Kilany</span><span>All rights reserved</span></div>
+  </div>
+  <div class="card" id="c-contact" role="dialog" aria-label="Contact">
+    <div class="top"><span>(Contact) — Let’s get formal</span><span>Open for projects</span></div>
+    <p class="lead">Have a brand to build or rebuild? Send a brief, or write to me directly.</p>
+    <hr>
+    <div class="two">
+      <dl>
+        <dt>Email</dt><dd><a class="lk" href="mailto:i_skilany@aucegypt.edu">i_skilany@aucegypt.edu</a></dd>
+        <dt>Phone</dt><dd><a class="lk" href="tel:+201093759691">+20 109 375 9691</a></dd>
+        <dt>Resume</dt><dd><a class="lk" href="resume.html">View resume →</a></dd>
+      </dl>
+      <dl>
+        <dt>Studio</dt><dd>New Cairo, Egypt<small>30°01’13.4”N 31°31’16.2”E</small></dd>
+        <dt>Social</dt><dd><a class="lk" href="https://www.instagram.com/ibrahims.kilany/" target="_blank" rel="noopener">Instagram ↗</a><br><a class="lk" href="https://www.linkedin.com/in/ibrahim-kilany/" target="_blank" rel="noopener">LinkedIn ↗</a><br><a class="lk" href="https://wa.me/201093759691" target="_blank" rel="noopener">WhatsApp ↗</a></dd>
+        <dt>New project</dt><dd><a class="lk" href="#brief">Fill in the brief →</a></dd>
+      </dl>
+    </div>
+    <div class="fine"><span>© 2026 Ibrahim Said Kilany</span><span>All rights reserved</span></div>
+  </div>
+  <div class="menu">
+    <button data-go="home"><sup>01</sup>Home</button>
+    <button data-go="work"><sup>02</sup>Work</button>
+    <button data-go="about"><sup>03</sup>About</button>
+    <button data-go="brief"><sup>04</sup>Brief</button>
+    <button data-go="contact"><sup>05</sup>Contact</button>
+    <span class="clock" id="clock">CAI --:-- --</span>
+  </div>
+</nav>
+
+<script>
+{
+const P=[
+{id:"7th-avenue",name:"7th Avenue",region:"KSA",year:2024,cover:7,figs:[8,9,10],scope:["Brand strategy","Visual identity"],
+c:"7th Avenue, a well-established Saudi branding agency, was repositioning itself to reflect a more strategic and consultative approach to brand building. However, its existing identity lacked the sophistication and alignment needed to support this new direction.",
+s:"I led the rebranding effort by developing a comprehensive brand platform redefining the brand’s narrative, tone of voice and visual expression. The new identity system used bold yet minimal visual elements, a refined typographic structure and dynamic compositions that reflected the agency’s evolving vision and strategic clarity.",
+i:"The rebrand elevated 7th Avenue’s credibility as a strategic consultancy rather than a purely creative agency. The refined system gave the agency a stronger voice in client negotiations, reinforced its thought-leadership positioning and allowed it to present itself as a trusted partner for high-value, long-term brand building."},
+{id:"fate",name:"Fate’",region:"KSA / UAE",year:2023,cover:11,figs:[12,13],scope:["Brand identity system","Brand strategy","Packaging design","Visual language"],
+c:"Fate’ needed a cohesive and elevated identity to communicate the luxurious yet sustainable nature of its skincare products. The original brand lacked the clarity and premium feel required to stand out in a competitive, ingredient-conscious market.",
+s:"I developed a visual identity that merged natural elegance with scientific credibility. The packaging emphasised minimalism and eco-friendliness, using organic forms, muted tones and a clean typographic hierarchy, positioning Fate’ as a refined, ethical and modern skincare brand.",
+i:"The new identity helped Fate’ stand out in the premium skincare sector by projecting sustainability and luxury in equal measure, connecting with ingredient-conscious customers while appealing to a luxury-driven market, for stronger differentiation and consumer trust."},
+{id:"srd",name:"SRD",region:"Egypt",year:2026,cover:14,figs:[15,16,17],scope:["Brand strategy","Visual identity","Corporate communications"],
+c:"Operating in real estate and development, SRD needed a commanding visual presence that reflected their focus on strategic developments and real results, and an authoritative identity to communicate their commitment to strong planning and execution.",
+s:"A bold, high-contrast visual identity was developed around a striking red and black palette. The typography is solid and uncompromising, used across dynamic outdoor advertising and corporate materials to project authority, scale and precision.",
+i:"The modernised identity establishes SRD as an assertive, results-driven player in the development market, ensuring high visibility and instant recognition in corporate and urban environments."},
+{id:"tibia",name:"Tibia Developments",region:"Egypt",year:2025,cover:18,figs:[19,20,21],scope:["Brand positioning","Visual identity","Naming strategy"],
+c:"TIBIA Developments sought to launch with a philosophy that bridges structural integrity with human experience, positioning their developments as “Engineered for humans.”",
+s:"The brand strategy introduced the conceptual anchor “Structure is ours, life is yours,” translated into a sophisticated, minimalist visual system of elegant serif typography, structured grid layouts and a refined navy and warm beige palette that conveys premium living.",
+i:"TIBIA’s identity shifts the brand narrative from mere construction to premium lifestyle curation, appealing to high-end property seekers looking for thoughtfully engineered, human-centric living spaces."},
+{id:"al-wiaam",name:"Al-Wiaam",region:"KSA",year:2025,cover:22,figs:[23,24,25],scope:["Brand strategy","Brand identity","Editorial layouts"],
+c:"As a media and podcast platform, Al-Wiaam needed to visualise its core mission, “Where the story begins and dialogue makes the difference”, while maintaining strict journalistic credibility.",
+s:"A striking, news-oriented identity was crafted in a bold red and white scheme. The typography is authoritative, and the visual system adapts seamlessly across digital platforms, podcast covers and editorial layouts.",
+i:"The cohesive branding reinforces Al-Wiaam’s commitment to conscious news-making (“نصنع الخبر بوعي”), elevating its digital presence and ensuring strong audience engagement across multimedia channels."},
+{id:"investor-eye",name:"Investor Eye",region:"KSA",year:2024,cover:26,figs:[27,28,29,30],scope:["Corporate rebranding","Visual identity","Communication strategy"],
+c:"Established in 2010, this leading government and investment advisory organisation needed a refreshed identity to communicate their expertise in navigating the intricate regulatory frameworks of Saudi Arabia.",
+s:"The rebrand uses a deep, trust-inspiring green palette and a strong, architectural logo mark that conveys long-term growth and stability. The corporate communication style was formalised to project honesty, transparency and accountability.",
+i:"The elevated visual strategy positions Investor Eye as a premier, data-driven consultancy, instilling immediate confidence in businesses seeking innovative financial and strategic guidance."},
+{id:"siltr",name:"Siltr",region:"KSA / UAE",year:2024,cover:31,figs:[32,33,34],scope:["Brand identity system","Brand strategy","Packaging design","Visual language"],
+c:"Entering a saturated coffee market, SILTR needed a vibrant and distinct identity for its Saudi-made coffee filters that instantly communicated high purity and manufacturing quality.",
+s:"The packaging breaks away from traditional coffee branding with a bright, geometric and energetic palette of orange, pink, teal and yellow. Bold, uppercase typography drives home the brand’s core promise: “High Pure Quality Taste Every Time”.",
+i:"The bold design ensures strong retail shelf presence and clearly differentiates SILTR in the specialty coffee accessory market as a modern, high-quality local option."},
+{id:"void",name:"Void",region:"KSA",year:2023,cover:35,figs:[36,37],scope:["Brand identity system","Brand strategy","Packaging design","Visual language"],
+c:"This fashion and editorial platform needed an identity that resonated authentically with urban youth culture, streetwear aesthetics and raw artistic expression.",
+s:"The visual direction embraces a brutalist, avant-garde design language: distressed textures, graffiti-style typographic overlays (“IN TRUST”) and dynamic, rule-breaking editorial grids.",
+i:"The brand establishes a highly authentic, street-credible aesthetic that speaks directly to the fashion-forward, rebellious spirit of its core audience."},
+{id:"ada",name:"Ada",region:"Egypt",year:2023,cover:38,figs:[39,40],scope:["Brand identity system","Brand strategy","Packaging design","Visual language"],
+c:"As a premium fashion and accessories label, Ada required an identity that communicated timeless elegance and modern sophistication, versatile enough for bespoke retail hardware and high-end textiles without losing its luxurious feel.",
+s:"A refined, minimalist identity built around an elegant, intertwined circular monogram designed for premium retail touchpoints such as rose-gold garment hangers, juxtaposed with striking black-and-white stripes and chevrons applied directly to silk scarves and textiles.",
+i:"The contrast between the delicate monogram and the bold geometric textiles establishes Ada as a luxurious, design-forward label, with a premium retail experience and instant recognition for the modern, style-conscious consumer."},
+{id:"al-shawaf",name:"Al Shawaf International",region:"KSA",year:2023,cover:41,figs:[42,43],scope:["B2B collateral","Global strategy","Company profile"],
+c:"As a network spanning contracting, technology, communication and trading, Al Shawaf needed a unified, authoritative corporate identity to represent its global operations in Guangzhou, Turkey and Dubai.",
+s:"A professional, clean and structural brand system built on precise typography, sleek metallic and grey gradients and a sharp corporate aesthetic suited to diverse B2B applications and business essentials.",
+i:"The cohesive visual strategy aligns the conglomerate’s diverse sectors under one trustworthy banner, supporting stronger international relations and corporate trust."},
+{id:"atheel",name:"Atheel",region:"KSA / UAE",year:2023,cover:48,figs:[49,50,51],scope:["Brand identity system","Brand strategy","Packaging design","Visual language"],
+c:"Atheel needed a distinctive fashion identity that feels authentic, refined and deeply connected to craftsmanship, while standing apart in a crowded contemporary market.",
+s:"A sophisticated visual identity inspired by natural materials, timeless craftsmanship and modern fashion. The system pairs an elegant typographic character with warm, earthy tones and expressive imagery, premium and authentic across physical and digital touchpoints.",
+i:"The identity positions Atheel as a contemporary yet timeless fashion brand, bridging traditional craftsmanship with modern aesthetics in a memorable, cohesive presence."},
+{id:"tamaya",name:"Tamaya",region:"Egypt",year:2025,cover:55,figs:[56,57],scope:["Brand identity system","Brand strategy","Visual language"],
+c:"The real estate project needed a distinctive identity that could communicate premium living, architectural character and a strong sense of place while standing apart from conventional property branding.",
+s:"A refined identity inspired by the project’s architecture, landscape and contemporary Mediterranean character. A warm, sophisticated palette meets expressive geometric forms, elegant typography and immersive architectural imagery, modern and timeless.",
+i:"The identity positions the development as a considered lifestyle and destination rather than a collection of homes, communicating quality, exclusivity and belonging across its physical and digital presence."},
+{id:"nuve",name:"Nuvé",region:"UAE",year:2026,cover:62,figs:[63,64],scope:["Brand strategy","Brand identity","Visual language","Packaging & applications"],
+c:"Nuvé set out to create a new perspective on sportswear, bringing together performance, conscious production and personal expression in an identity that feels contemporary and fashion-forward while communicating its sustainable foundation.",
+s:"A refined identity built around movement, simplicity and self-expression. Distinctive typography, bold graphic elements and a restrained visual language let Nuvé move naturally between performance, lifestyle and fashion.",
+i:"The identity gives Nuvé a distinctive, adaptable presence in sustainable sportswear, presenting conscious design as modern, expressive and aspirational rather than purely functional."},
+{id:"igarak",name:"Igarak",region:"Egypt / KSA / UAE",year:2023,cover:65,figs:[66,67],scope:["App identity","Visual system","Marketing collateral"],
+c:"IGARAK needed to position itself as a seamless, tech-forward solution for property rentals and payments, under the brand promise to help users “Unlock your life”.",
+s:"A dynamic, app-centric identity using a trustworthy corporate blue with high-energy orange accents, a forward-moving geometric logo motif and a clear, modern UI-driven language across physical cards and digital touchpoints.",
+i:"The identity bridges real estate and fintech, presenting IGARAK as a secure, modern and highly user-friendly platform."},
+{id:"unicorp",name:"Unicorp",region:"KSA / UAE",year:2023,cover:270,figs:[271,272],scope:["Corporate brand identity","Visual identity system","Brand applications"],
+c:"UNICORP required a cohesive corporate identity to represent its work across pharmaceutical and medical services. The brand needed to communicate trust, professionalism and its commitment to advancing healthcare, while bringing its different communications under one consistent visual language.",
+s:"A clean, structured visual identity built around a distinctive geometric symbol and a palette of deep greens, muted tones and white. Clear typography, modular graphic elements and healthcare-focused imagery create a professional, adaptable identity across corporate and marketing applications.",
+i:"The identity gives UNICORP a unified, recognisable presence, communicating credibility and a forward-looking approach to healthcare, with a consistent foundation across its corporate and communication touchpoints."},
+{id:"joodah",name:"Joodah",region:"KSA",year:2022,cover:273,figs:[274,275],scope:["Brand identity","Packaging design","Visual language","Brand applications"],
+c:"JOODAH required a distinctive brand presence that could connect its identity with local character and cultural heritage. The challenge was to translate these references into a cohesive visual language that could work across packaging, branded materials and visual storytelling.",
+s:"An identity inspired by traditional architectural forms and regional visual heritage. Architectural illustrations, warm earthy tones and refined typography come together in a distinctive system that extends across packaging and promotional applications.",
+i:"The identity creates a strong visual connection between the brand and its cultural references. Through a consistent system of graphics, typography and applications, JOODAH presents a distinctive presence rooted in local character."},
+{id:"aseer-proposal",name:"Aseer — Proposal",region:"KSA",year:2023,cover:276,figs:[277,278,279],scope:["Brand identity","Visual language","Editorial design"],
+c:"The ASEER proposal called for a visual direction that could communicate the richness of Saudi cultural heritage through a contemporary, engaging design language, bringing the region’s architecture, landscapes, people and traditions together in one cohesive visual system.",
+s:"A bold editorial direction combining expressive typography, vibrant colours, geometric compositions and photography inspired by the region, applied across editorial layouts and promotional materials to create a dynamic visual narrative.",
+i:"The proposed direction presents Saudi cultural heritage through a contemporary visual perspective: an expressive, flexible communication system that gives the subject a strong editorial presence while celebrating the region’s identity."},
+{id:"mawan",name:"Mawan",region:"KSA",year:2024,cover:280,figs:[281,282],scope:["Brand identity","Visual system","Marketing collateral"],
+c:"MAWAN required a distinctive identity to communicate its professional approach to property and building services, balancing a strong corporate presence with a clear, modern expression of its operational capabilities and commitment to performance.",
+s:"A geometric identity built around a distinctive, architecture-inspired mark. A restrained palette of black, white and blue accents creates a confident corporate presence, while a flexible graphic system supports branded materials, signage and promotional applications.",
+i:"The identity gives MAWAN a clear, recognisable visual presence. Its structured design system communicates professionalism, performance and reliability, with consistency across the brand’s touchpoints."},
+{id:"stefano-cusine",name:"Stefano Cusine",region:"",year:2024,cover:120,figs:[121,122],scope:["Company profile","Editorial design","Art direction"],
+d:"A company profile for Stefano Cusine, a modern kitchen and interiors company, presenting its scope of services, design process and international suppliers."},
+{id:"guardian-industries",name:"Guardian Industries",region:"KSA",year:2023,cover:123,figs:[124,125],scope:["Company profile","Bilingual editorial design"],
+d:"A bilingual Arabic and English company profile for Guardian Industries Company Limited, a Saudi manufacturer of security fences, gates, barriers and integrated security systems, and a subsidiary of Abdul Mohsen Al Tamimi Group."},
+{id:"osos-eamar",name:"OSOS & Eamar",region:"KSA",year:2024,cover:126,figs:[127,128],scope:["Company profile","Editorial design"],
+d:"A company profile for OSOS & Eamar, a Saudi construction company, built around its CEO message, services and commitment to Vision 2030."},
+{id:"veva",name:"VEVA Financial Technology",region:"KSA",year:2024,cover:129,figs:[130,131,132],scope:["Brand proposal","Presentation design"],
+d:"A brand proposal for VEVA, a financial technology company offering micro lending for individuals, setting out the agency's credentials, project timeline and scope of work."},
+{id:"lavendery",name:"Lavendery",region:"KSA",year:2023,cover:133,figs:[134,135,136],scope:["Company profile","Editorial design"],
+d:"A company profile for Lavendery, a Saudi laundry brand with roots going back to 1942, covering its CEO message, company overview and competitive advantages."},
+{id:"alhajaj",name:"Alhajaj",region:"KSA",year:2023,cover:150,figs:[151,152,153,154,155],scope:["Company profile","Bilingual editorial design","Infographics"],
+d:"A bilingual company profile for Alhajaj, a Saudi contracting company, covering its values, chairman's message, projects across the Kingdom, key figures and construction work."}
+];
+/* Under NDA: no names, no images. "at" = position in the original sequence (for the home grid) */
+const N=[
+{at:0,sector:"Interior design & architecture",region:"KSA / UAE",year:2026,imgs:4,scope:["Brand identity","Typography system","Stationery design"],c:"An interior and architecture studio needed an identity as curated and refined as the spaces it designs."},
+{at:11,sector:"Fashion & lifestyle",region:"KSA / UAE",year:2026,imgs:4,scope:["Brand identity","Product branding","Packaging design","Visual language"],c:"A GCC fashion label needed an identity that pairs regional pride with premium materials and contemporary design."},
+{at:13,sector:"Technology & infrastructure",region:"UAE",year:2026,imgs:3,scope:["Brand identity system","Brand strategy","Visual system","Marketing collateral"],c:"A technology company needed an identity that moves past predictable tech aesthetics and feels bold, intelligent and forward-looking."},
+{at:15,sector:"Luxury marine leisure",region:"Greece",year:2026,imgs:4,scope:["Brand identity system","Brand strategy","Visual language"],c:"A premium marine leisure company needed an identity that conveys luxury, expertise and freedom at sea."}
+];
+/* old case-study links, stored only as hashes */
+const OLD={"nf4is4":0,"1ujccf0":1,"1330feu":2,"18z5fc4":3};
+const hh=t=>{let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
+const pad=(n,l=3)=>String(n).padStart(l,"0");
+const pg=n=>pad(n,2);
+const W="img/w/",T="img/t/";
+const COVER=[1332,1080],FULL=[1920,1080];
+/* newest first */
+const yk=y=>+y||0;
+P.sort((a,b)=>yk(b.year)-yk(a.year));
+P.forEach((p,k)=>{p.n=k+1;p.imgs=[{s:"c"+pg(p.cover),d:COVER},...p.figs.map(f=>({s:pg(f),d:FULL}))]});
+N.forEach((q,k)=>{q.n=P.length+k+1;q.imgs=Array.from({length:q.imgs},(_,j)=>({d:j?FULL:COVER}))});
+const ALL=[...P];N.forEach(q=>ALL.splice(q.at,0,q));
+
+/* ---- tiles: round-robin through projects so neighbours differ ---- */
+const tiles=[];
+const UNI=ALL.reduce((a,p)=>a+p.imgs.length,0);
+for(let r=0;tiles.length<UNI;r++)ALL.forEach(p=>{if(p.imgs[r])tiles.push({p,k:r,im:p.imgs[r]})});
+const COLS=13,ROWS=9;
+while(tiles.length<COLS*ROWS)tiles.push(tiles[tiles.length%UNI]);
+
+const $=s=>document.querySelector(s);
+const idx=$("#index"),tw=$("#tiles"),lines=$("#lines");
+tw.innerHTML=tiles.map((t,i)=>t.p.sector?`<a class="tile nda" href="#nda-${t.p.n}" data-i="${i}" draggable="false" aria-label="Project N°${pad(t.p.n)}, under NDA">
+<div class="lb"><span>N°${pad(i%UNI+1)}</span><span>Confidential</span></div>
+<div class="im marks"><div class="ph" style="aspect-ratio:${t.im.d[0]}/${t.im.d[1]}">N°${pad(t.p.n)} — Under NDA</div>
+<div class="cap">Request access →</div></div></a>`:`<a class="tile" href="#${t.p.id}" data-i="${i}" draggable="false">
+<div class="lb"><span>N°${pad(i%UNI+1)}</span><span>${t.p.name}</span></div>
+<div class="im marks"><img src="${T+t.im.s}.jpg" alt="${t.p.name}, image ${t.k+1}" draggable="false">
+<div class="cap">${pad(t.k+1,2)} / ${pad(t.p.imgs.length,2)} — ${t.im.d[0]} × ${t.im.d[1]}</div></div></a>`).join("");
+const els=[...tw.children];
+
+let cw,ch,GW,GH,vw,vh,ox=0,oy=0,vx=0,vy=0,drag=null,moved=0,run=false,intro=null,spd=0;
+const pile=els.map(()=>[Math.random()*300-150,Math.random()*300-150]);
+function size(){
+  vw=innerWidth;vh=innerHeight;
+  cw=vw<600?190:280;ch=cw;GW=COLS*cw;GH=ROWS*ch;
+  tw.style.setProperty("--iw",(cw*.66)+"px");tw.style.setProperty("--ih",(ch*.6)+"px");
+  els.forEach(e=>{e.style.width=cw+"px";e.style.height=ch+"px"});
+  const cross=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${cw}' height='${ch}'%3E%3Cpath d='M0 .5H${cw}M.5 0V${ch}' stroke='%23efefef'/%3E%3Cpath d='M-6 .5H6M.5-6V6M${cw-6} .5H${cw+6}M.5 ${ch-6}V${ch+6}' stroke='%23c4c4c4'/%3E%3C/svg%3E")`;
+  lines.style.backgroundImage=cross;lines.style.backgroundSize=`${cw}px ${ch}px`;
+}
+const mod=(a,b)=>((a%b)+b)%b;
+const ease=t=>1-(1-t)**3;
+function place(){
+  const now=performance.now();
+  els.forEach((e,i)=>{
+    const c=i%COLS,r=(i/COLS)|0;
+    let x=mod(c*cw+ox,GW)-cw,y=mod(r*ch+oy,GH)-ch;
+    if(intro){
+      const p=ease(Math.min(1,Math.max(0,(now-intro-e._d)/1100)));
+      const px=vw/2-cw/2+pile[i][0],py=vh/2-ch/2+pile[i][1];
+      x=px+(x-px)*p;y=py+(y-py)*p;
+    }
+    e.style.transform=`translate3d(${x}px,${y}px,0)`;
+  });
+  lines.style.backgroundPosition=`${mod(ox,cw)}px ${mod(oy,ch)}px`;
+  $("#cx span").textContent=fmt(-ox/100);$("#cy span").textContent=fmt(oy/100);
+  $("#speed b").textContent=spd.toFixed(1).padStart(4,"0");
+}
+const fmt=v=>(v<0?"-":"+")+Math.abs(v).toFixed(2).padStart(7,"0");
+function loop(){
+  if(!run)return;
+  if(!drag){ox+=vx;oy+=vy;vx*=.93;vy*=.93;if(Math.abs(vx)<.01)vx=0;if(Math.abs(vy)<.01)vy=0}
+  spd+=(Math.hypot(vx,vy)-spd)*.2;
+  if(intro&&performance.now()-intro>2600)intro=null;
+  place();requestAnimationFrame(loop);
+}
+idx.addEventListener("pointerdown",e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};moved=0;vx=vy=0;idx.classList.add("drag")});
+addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;ox+=dx;oy+=dy;vx=dx;vy=dy;moved+=Math.abs(dx)+Math.abs(dy);if(moved>6)idx.setPointerCapture?.(drag.id)});
+addEventListener("pointerup",()=>{if(drag){drag=null;idx.classList.remove("drag")}});
+addEventListener("pointercancel",()=>{drag=null;idx.classList.remove("drag")});
+idx.addEventListener("click",e=>{if(moved>6){e.preventDefault();e.stopPropagation()}},true);
+idx.addEventListener("wheel",e=>{e.preventDefault();vx-=e.deltaX*.12;vy-=e.deltaY*.12},{passive:false});
+addEventListener("resize",()=>{size();place()});
+
+/* ---- loader with real progress ---- */
+const imgs=els.slice(0,UNI).map(e=>e.querySelector("img")).filter(Boolean);
+let got=0;const lc=$("#lc");
+const tick=()=>{got++;lc.textContent=pad(Math.round(got/imgs.length*100))};
+imgs.forEach(im=>im.complete?tick():(im.addEventListener("load",tick,{once:true}),im.addEventListener("error",tick,{once:true})));
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function begin(){
+  if(begin.done)return;begin.done=true;
+  $("#loader").classList.add("out");
+  if(["","#home","#index"].includes(location.hash)){
+    if(!reduce){intro=performance.now();els.forEach((e,i)=>e._d=200+Math.random()*700)}
+  }
+}
+const wait=setInterval(()=>{if(got>=imgs.length){clearInterval(wait);setTimeout(begin,350)}},100);
+setTimeout(begin,7000);
+
+/* ---- work list ---- */
+$("#wcount").textContent=pad(P.length,2)+" projects + "+pad(N.length,2)+" under NDA";
+$("#ncount").textContent=pad(N.length,2)+" projects";
+$("#wln").innerHTML=N.map(q=>`<a class="wr nda" href="#nda-${q.n}"><span class="n">N°${pad(q.n)}</span><span>Confidential — ${q.sector}</span><span class="s">${q.scope.join(", ")}</span><span class="r">${q.region}</span><span class="y">${q.year}</span></a>`).join("");
+$("#wl").innerHTML=P.map(p=>`<a class="wr" href="#${p.id}" data-im="${T}c${pg(p.cover)}.jpg"><span class="n">N°${pad(p.n)}</span><span>${p.name}</span><span class="s">${p.scope.join(", ")}</span><span class="r">${p.region||"—"}</span><span class="y">${p.year||"—"}</span></a>`).join("");
+const peek=$("#peek");
+const peekn=$("#peekn");
+const over=e=>{const r=e.target.closest(".wr");if(!r)return;const nd=r.classList.contains("nda");if(!nd)peek.src=r.dataset.im;peek.classList.toggle("on",!nd);peekn.classList.toggle("on",nd)};
+["#wl","#wln"].forEach(id=>{$(id).addEventListener("pointerover",over);$(id).addEventListener("pointerleave",()=>{peek.classList.remove("on");peekn.classList.remove("on")})});
+addEventListener("pointermove",e=>{const t=`translate(${e.clientX+24}px,${e.clientY-90}px)`;if(peek.classList.contains("on"))peek.style.transform=t;if(peekn.classList.contains("on"))peekn.style.transform=t});
+
+/* ---- NDA request-access panel ---- */
+const ndaEl=$("#nda"),MAIL="i_skilany@aucegypt.edu";
+function openNda(q){
+  const ref=`N°${pad(q.n)}`,line=`${ref} (${q.sector}, ${q.region}, ${q.year})`;
+  const body=`Hello Ibrahim,\n\nI would like to request access to confidential project ${line}.\n\nName:\nCompany:\nRole:\nReason for the request:\n\nThank you.`;
+  ndaEl.querySelector(".nd-box").innerHTML=`
+<div class="top"><span>${ref} — Under NDA</span><button type="button" class="nd-x" data-close>Close ✕</button></div>
+<h2 id="nda-t">Confidential — ${q.sector}</h2>
+<dl class="mt"><div><dt>Sector</dt><dd>${q.sector}</dd></div><div><dt>Region</dt><dd>${q.region}</dd></div><div><dt>Year</dt><dd>${q.year}</dd></div><div><dt>Scope</dt><dd>${q.scope.join("<br>")}</dd></div></dl>
+<p class="nd-c"><span class="lbl">(Challenge)</span> ${q.c}</p>
+<div class="nd-a"><a class="send" href="mailto:${MAIL}?subject=${encodeURIComponent("Access request — confidential project "+ref)}&body=${encodeURIComponent(body)}">Request access →</a><a class="nd-b" href="#brief" data-ref="${line}">Or use the brief form</a></div>
+<p class="lbl nd-f">The full case study is shared privately, with the client's agreement.</p>`;
+  ndaEl.hidden=false;document.body.classList.add("nda-open");ndaEl.querySelector(".nd-x").focus({preventScroll:true});
+}
+function closeNda(){if(!ndaEl.hidden){ndaEl.hidden=true;document.body.classList.remove("nda-open")}}
+ndaEl.addEventListener("click",e=>{
+  if(e.target.closest("[data-close]")){location.hash=base;return}
+  const b=e.target.closest(".nd-b");if(b){const c=$("#b-com"),t="Access request: confidential project "+b.dataset.ref+".";if(!c.value.includes(t))c.value=(t+"\n"+c.value).trim();$("#bform").dispatchEvent(new Event("input"))}
+});
+
+/* ---- project page ---- */
+const LAY=["w-l","w-r","","w-c"];
+function project(p){
+  const nx=P[p.n%P.length];
+  $("#project").innerHTML=`
+<div class="row lbl"><span>N°${pad(p.n)} — Project file</span><span>${pad(p.n)} / ${pad(P.length)}</span></div>
+<div class="pj">
+  <div class="meta"><h1>${p.name}</h1>
+    <dl class="mt"><div><dt>Year</dt><dd>${p.year||"—"}</dd></div><div><dt>Region</dt><dd>${p.region||"—"}</dd></div><div><dt>Scope</dt><dd>${p.scope.join("<br>")}</dd></div><div><dt>Images</dt><dd>${pad(p.imgs.length,2)}</dd></div></dl></div>
+  <figure class="fig"><div class="marks"><img src="${W}c${pg(p.cover)}.jpg" alt="${p.name} cover"></div><div class="cp"><span>Fig. 00 — Cover</span><span>${COVER[0]} × ${COVER[1]} px</span><span>${p.name}</span></div></figure>
+  <div class="txt">${p.d?`<h3>(01) The project</h3><p>${p.d}</p>`:`<h3>(01) The challenge</h3><p>${p.c}</p><h3>(02) The solution</h3><p>${p.s}</p><h3>(03) The impact</h3><p>${p.i}</p>`}</div>
+</div>
+<section class="figs"><div class="row lbl rule"><span>(04) Figures</span><span>${pad(p.figs.length,2)}</span></div>
+<div class="fl">${p.figs.map((f,j)=>`<figure class="fig ${LAY[j%4]}"><img src="${W+pg(f)}.jpg" alt="${p.name}, figure ${j+1}" loading="lazy"><div class="cp"><span>Fig. ${pad(j+1,2)}</span><span>${FULL[0]} × ${FULL[1]} px</span><span>${p.name}</span></div></figure>`).join("")}</div></section>
+<a class="next" href="#${nx.id}"><div class="row lbl"><span>N°${pad(nx.n)} — Next project</span><span>${pad(nx.n)} / ${pad(P.length)}</span></div><div class="nx"><div><h2>${nx.name}</h2><span class="go">View project →</span></div><img src="${T}c${pg(nx.cover)}.jpg" alt="" loading="lazy"></div></a>
+<footer class="sf"><span>© 2026 Ibrahim Said Kilany</span><span>All rights reserved</span></footer>`;
+}
+
+/* ---- routing ---- */
+const cards={about:$("#c-about"),contact:$("#c-contact")};
+let view=null,base="home";
+function show(v){
+  if(view===v&&v!=="project")return;
+  ["index","work","project","brief"].forEach(n=>$("#"+n).style.display=n===v?"block":"none");
+  document.body.classList.toggle("on-index",v==="index");
+  view=v;
+  if(v==="index"){if(!run){run=true;requestAnimationFrame(loop)}}else run=false;
+  scrollTo(0,0);
+}
+function card(n){Object.entries(cards).forEach(([k,c])=>c.classList.toggle("open",k===n))}
+function route(){
+  let h=decodeURIComponent(location.hash.slice(1))||"home";if(h==="index")h="home";
+  if(h==="resume"){location.replace("resume.html");return}
+  const p=P.find(x=>x.id===h);
+  if(!p&&OLD[hh(h)]!==undefined){location.replace("#nda-"+N[OLD[hh(h)]].n);return}
+  const m=/^nda-(\d+)$/.exec(h),q=m&&N.find(x=>x.n===+m[1]);
+  if(q){card(null);if(!view){base="work";show("work")}openNda(q)}
+  else{closeNda();
+  if(cards[h]){card(h);if(!view)show("index")}
+  else{card(null);base=h;if(p){project(p);show("project")}else show(["work","brief"].includes(h)?h:"index")}}
+  document.querySelectorAll(".menu button").forEach(b=>{const g=b.dataset.go,on=g===h||(!cards[h]&&g==="work"&&(p||(q&&base==="work")));b.classList.toggle("on",!!on);b.lastChild.textContent=(cards[g]&&g===h)?"Close":g[0].toUpperCase()+g.slice(1)});
+}
+document.querySelector(".menu").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const g=b.dataset.go,h=location.hash.slice(1);
+  if(cards[g]&&h===g){location.hash=base;return}
+  if(g===h){route();return}
+  location.hash=g;
+});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&(cards[location.hash.slice(1)]||!ndaEl.hidden))location.hash=base});
+idx.addEventListener("pointerdown",()=>{if(cards[location.hash.slice(1)])location.hash=base});
+addEventListener("hashchange",route);
+
+/* ---- brief ---- */
+const opts={
+ "b-need":["checkbox",["Brand identity","Visual strategy","Logo design","Packaging design","Digital brand assets","Typography & layout","Editorial design","Other"]],
+ "b-stage":["radio",["New brand from scratch","Rebrand / refresh","Extending an existing identity","Not sure yet"]],
+ "b-where":["checkbox",["Print & stationery","Packaging","Digital & social media","Signage & environments","Website / app","Other"]],
+ "b-strat":["radio",["We have a strategy","We have a rough idea","We need help defining it","We have everything"]],
+ "b-tender":["radio",["Price","Creative","Both","No tender"]]};
+Object.entries(opts).forEach(([id,[t,list]])=>{$("#"+id).insertAdjacentHTML("beforeend",list.map((o,j)=>`<label class="opt"><input type="${t}" name="${id}" id="${id}-${j}" value="${o}">${o}</label>`).join(""))});
+const CC="Afghanistan 93|Albania 355|Algeria 213|Andorra 376|Angola 244|Argentina 54|Armenia 374|Australia 61|Austria 43|Azerbaijan 994|Bahrain 973|Bangladesh 880|Belarus 375|Belgium 32|Bolivia 591|Bosnia and Herzegovina 387|Brazil 55|Brunei 673|Bulgaria 359|Cambodia 855|Cameroon 237|Canada 1|Chile 56|China 86|Colombia 57|Costa Rica 506|Croatia 385|Cyprus 357|Czechia 420|Denmark 45|Dominican Republic 1|Ecuador 593|Egypt 20|Estonia 372|Ethiopia 251|Finland 358|France 33|Georgia 995|Germany 49|Ghana 233|Greece 30|Hong Kong 852|Hungary 36|Iceland 354|India 91|Indonesia 62|Iran 98|Iraq 964|Ireland 353|Italy 39|Ivory Coast 225|Japan 81|Jordan 962|Kazakhstan 7|Kenya 254|Kuwait 965|Latvia 371|Lebanon 961|Libya 218|Lithuania 370|Luxembourg 352|Malaysia 60|Maldives 960|Malta 356|Mauritius 230|Mexico 52|Monaco 377|Morocco 212|Netherlands 31|New Zealand 64|Nigeria 234|North Macedonia 389|Norway 47|Oman 968|Pakistan 92|Palestine 970|Panama 507|Peru 51|Philippines 63|Poland 48|Portugal 351|Qatar 974|Romania 40|Russia 7|Rwanda 250|Saudi Arabia 966|Senegal 221|Serbia 381|Singapore 65|Slovakia 421|Slovenia 386|South Africa 27|South Korea 82|Spain 34|Sri Lanka 94|Sudan 249|Sweden 46|Switzerland 41|Syria 963|Taiwan 886|Tanzania 255|Thailand 66|Tunisia 216|Turkey 90|Uganda 256|Ukraine 380|United Arab Emirates 971|United Kingdom 44|United States 1|Uruguay 598|Uzbekistan 998|Venezuela 58|Vietnam 84|Yemen 967|Zambia 260|Zimbabwe 263".split("|").map(x=>{const i=x.lastIndexOf(" ");return[x.slice(0,i),x.slice(i+1)]});
+$("#b-cc").innerHTML='<option value="">Code</option>'+CC.map(([n,c])=>`<option value="+${c}">${n} +${c}</option>`).join("");
+{const reg=(navigator.language||"").split("-")[1],RC={EG:"20",SA:"966",AE:"971",QA:"974",KW:"965",BH:"973",OM:"968",JO:"962",LB:"961",GB:"44",US:"1",CA:"1",FR:"33",DE:"49",GR:"30",TR:"90",IN:"91"};if(reg&&RC[reg]){const o=[...$("#b-cc").options].find(o=>o.value==="+"+RC[reg]&&(reg!=="CA"||o.text.startsWith("Canada")));if(o)o.selected=true}}
+{const d=new Date(),z=n=>String(n).padStart(2,"0");$("#b-dead").min=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
+/* deadline: typed as dd/mm/yy, calendar via the hidden native picker */
+{const t=$("#b-dead-t"),dp=$("#b-dead"),er=$("#b-dead-e"),z=n=>String(n).padStart(2,"0");
+ const show=v=>{if(!v)return"";const[y,m,d]=v.split("-");return`${d}/${m}/${y.slice(2)}`};
+ const save=()=>$("#bform").dispatchEvent(new Event("input",{bubbles:true}));
+ $("#b-cal").addEventListener("click",()=>{try{dp.showPicker()}catch(e){dp.style.pointerEvents="auto";dp.focus();dp.click();dp.style.pointerEvents=""}});
+ dp.addEventListener("change",()=>{t.value=show(dp.value);er.textContent="";save()});
+ t.addEventListener("input",e=>{
+   let v=t.value.replace(/\D/g,"").slice(0,6);
+   if(e.inputType!=="deleteContentBackward"){if(v.length>4)v=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);else if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2)}
+   else v=t.value;
+   t.value=v;er.textContent="";
+   const m=/^(\d{2})\/(\d{2})\/(\d{2})$/.exec(v);dp.value="";
+   if(m){const d=+m[1],mo=+m[2],y=2000+(+m[3]),dt=new Date(y,mo-1,d);
+     if(dt.getDate()!==d||dt.getMonth()!==mo-1)er.textContent="Please check the date.";
+     else{const iso=`${y}-${z(mo)}-${z(d)}`;if(iso<dp.min)er.textContent="Please choose a date from today on.";else dp.value=iso}}
+ });
+ t.addEventListener("blur",()=>{if(t.value&&!dp.value&&!er.textContent)er.textContent="Use the format dd/mm/yy."});
+ if(dp.value&&!t.value)t.value=show(dp.value);
+}
+const longDate=v=>{if(!v)return"";const[y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})};
+const bud=$("#b-budget"),bv=$("#b-bval");
+const money=v=>"$"+Number(v).toLocaleString("en-US")+(v>=50000?"+":"");
+bud.addEventListener("input",()=>bv.textContent=money(bud.value));
+const val=id=>$("#"+id).value.trim();
+const pick=id=>[...document.querySelectorAll(`[name=${id}]:checked`)].map(i=>i.value).join(", ");
+const KEY="ik-brief",INBOX="i_skilany@aucegypt.edu";let sending=false;
+const form=$("#bform");
+try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");Object.entries(d).forEach(([k,v])=>{const el=document.getElementById(k);if(!el)return;if(el.type==="checkbox"||el.type==="radio")el.checked=v;else el.value=v});bv.textContent=money(bud.value)}catch(e){}
+form.addEventListener("input",()=>{try{const d={};form.querySelectorAll("input,textarea,select").forEach(el=>{if(!el.id)return;d[el.id]=el.type==="checkbox"||el.type==="radio"?el.checked:el.value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}});
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(sending)return;
+  const miss=[["b-name","Name"],["b-email","Email"],["b-company","Company / brand"]].filter(([id])=>!val(id)).map(x=>x[1]);
+  if(miss.length){$("#berr").textContent="Please fill in: "+miss.join(", ")+".";$("#"+["b-name","b-email","b-company"].find(id=>!val(id))).focus();return}
+  if(!/^\S+@\S+\.\S+$/.test(val("b-email"))){$("#berr").textContent="Please check the email address.";$("#b-email").focus();return}
+  $("#berr").textContent="";
+  const rows=[["Name",val("b-name")],["Email",val("b-email")],["Phone",val("b-phone")?($("#b-cc").value+" "+val("b-phone")).trim():""],["Company / brand",val("b-company")],["Links",val("b-links")],["Needs",pick("b-need")],["Brand today",pick("b-stage")],["What the brand does",val("b-about")],["Target audience",val("b-aud")],["Where the brand lives",pick("b-where")],["Strategy",pick("b-strat")],["Budget",money(bud.value)],["References",val("b-refs")],["Materials",val("b-mat")],["Tender",pick("b-tender")],["Deadline",longDate(val("b-dead"))],["Market",val("b-market")],["Comments",val("b-com")]].filter(r=>r[1]);
+  const txt=rows.map(([k,v])=>k.toUpperCase()+"\n"+v).join("\n\n");
+  $("#bsum").textContent=txt;
+  $("#bmail").href="mailto:"+INBOX+"?subject="+encodeURIComponent("Project brief — "+val("b-company"))+"&body="+encodeURIComponent(txt);
+  if($("#b-hp").value)return; /* bot */
+  const btn=$("#bsend");sending=true;btn.textContent="Sending…";btn.disabled=true;
+  let ok=false;
+  try{
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+    const body={_subject:"New project brief — "+val("b-company"),_replyto:val("b-email"),_template:"table",_captcha:"false"};
+    rows.forEach(([k,v])=>body[k]=v);
+    const r=await fetch("https://formsubmit.co/ajax/"+INBOX,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body),signal:ctl.signal});
+    clearTimeout(tm);const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)==="true";
+  }catch(err){ok=false}
+  sending=false;btn.textContent="Send brief";btn.disabled=false;
+  $("#d-sent").hidden=!ok;$("#d-manual").hidden=ok;$("#bmail").hidden=ok;
+  if(ok){try{localStorage.removeItem(KEY)}catch(e){}}
+  $("#done").classList.add("on");$("#done").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
+});
+$("#bcopy").addEventListener("click",async()=>{const b=$("#bcopy");try{await navigator.clipboard.writeText($("#bsum").textContent);b.textContent="Copied"}catch(e){b.textContent="Select the text above to copy"}});
+
+/* ---- clock ---- */
+const clk=()=>{try{$("#clock").textContent="CAI "+new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date())}catch(e){}};
+clk();setInterval(clk,15000);
+
+size();ox=Math.round(vw/2-GW/2);oy=Math.round(vh/2-GH/2);
+route();place();
+}
+
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* clients: [file, name, link] — "#id" = own case study, "" = no verified site */
+const CL=[["actors-carnival","Actor's Carnival",""],["ada","Ada","#ada"],["seventh-avenue","7th Avenue","#7th-avenue"],["nzam","Nzam",""],["floward","Floward","https://floward.com/"],["kafd","KAFD","https://www.kafd.sa/en"],["cairo-capital","Cairo Capital Developments",""],["al-tamimi","Guardian Industries — Al Tamimi Group","#guardian-industries"],
+["south-cement","South Cement","https://spcc.sa/en/"],["althelim","Althelim",""],["rcjy","Royal Commission for Jubail & Yanbu","https://www.rcjy.gov.sa/"],["iconia","Iconia Studio",""],["king-salman-foundation","King Salman Foundation",""],["moe","Ministry of Education","https://moe.gov.sa/"],["ccr","CCR Developments","https://www.ccrdevelopments.com/"],["raheeb","Raheeb",""],
+["void","Void","#void"],["egicat","EGICAT","https://www.egicat.com/"],["igarak","Igarak","#igarak"],["stefano-cusine","Stefano Cusine","#stefano-cusine"],["gaca","GACA","https://gaca.gov.sa/"],["rcmc","Royal Commission for Makkah City & Holy Sites","https://www.rcmc.gov.sa/"],["tibia","Tibia Developments","#tibia"],["novel","Novel Non-Metallic Solutions",""],
+["lavndry","Lavendery","#lavendery"],["kfupm","KFUPM","https://www.kfupm.edu.sa/"],["red-sea-mall","Red Sea Mall","https://www.redseamall.com/"],["cenomi","Mall of Arabia — Cenomi","https://mallofarabia.com.sa/"],["aramco","Saudi Aramco","https://www.aramco.com/"],["mumsie","Mumsie",""],["tm","TM Design Studio",""],["externa","Externa",""],
+["mezyana","Mezyana",""],["sara-seif","Sara Seif",""],["atheel","Atheel","#atheel"],["tasty-foods","Tasty Foods Global",""],["nob","NOB Marketing Solutions",""],["alothman","AlOthman Holding","https://www.al-othman.com/"],["pareno","Pareno",""],["quattro-mobili","Quattro Mobili",""]];
+const LW={"actors-carnival":42.1,"ada":18.5,"al-tamimi":48.8,"alothman":33.7,"althelim":42.1,"aramco":44.0,"atheel":37.4,"cairo-capital":49.8,"ccr":27.5,"cenomi":23.8,"egicat":45.8,"externa":32.9,"floward":41.9,"gaca":35.4,"iconia":37.4,"igarak":39.7,"kafd":11.8,"kfupm":46.8,"king-salman-foundation":46.6,"lavndry":34.2,"mezyana":55.6,"moe":24.7,"mumsie":24.7,"nob":23.8,"novel":32.7,"nzam":45.8,"quattro-mobili":37.6,"raheeb":39.3,"rcjy":44.3,"rcmc":43.2,"red-sea-mall":34.4,"sara-seif":49.0,"seventh-avenue":36.5,"south-cement":54.1,"stefano-cusine":28.8,"tasty-foods":35.0,"tibia":40.8,"tm":24.5,"pareno":25.8,"void":24.1};
+document.getElementById("cg").innerHTML=CL.map(([f,n,u])=>{const im=`<img src="img/logos/${f}.png" alt="${esc(n)}" loading="lazy" style="--w:${LW[f]}">`;
+ if(!u)return `<div class="cl" title="${esc(n)}">${im}</div>`;
+ const ext=u[0]!=="#";return `<a class="cl" href="${u}"${ext?' target="_blank" rel="noopener noreferrer"':''} aria-label="${esc(n)}${ext?' — opens website in a new tab':' — case study'}">${im}<span class="nm"><span>${esc(n)}</span><span>${ext?"↗":"→"}</span></span></a>`}).join("");
+</script>
+</body>
+</html>
