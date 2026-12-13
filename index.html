@@ -218,6 +218,16 @@ footer.sf{margin-top:120px;display:flex;justify-content:space-between;font:500 1
  .two{grid-template-columns:minmax(0,1fr)}
  .menu{padding:0 12px}
 }
+
+/* ---------- custom cursor ---------- */
+#cur{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;display:none}
+#cur .d{position:absolute;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:width .3s cubic-bezier(.2,.7,.2,1),height .3s cubic-bezier(.2,.7,.2,1),margin .3s cubic-bezier(.2,.7,.2,1),opacity .2s}
+#cur .d span{font:500 10px/1 var(--f);text-transform:uppercase;letter-spacing:.02em;color:#fff;opacity:0;transition:opacity .2s;white-space:nowrap}
+#cur.lab .d{width:64px;height:64px;margin:-32px 0 0 -32px}#cur.lab .d span{opacity:1;transition-delay:.08s}
+#cur.lnk .d{width:18px;height:18px;margin:-9px 0 0 -9px}
+#cur.off .d{opacity:0}
+html.hascur,html.hascur *{cursor:none!important}
+html.hascur input,html.hascur textarea,html.hascur select,html.hascur [contenteditable]{cursor:auto!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .on-index:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:19;pointer-events:none;background:linear-gradient(rgba(255,255,255,.7) 0,rgba(255,255,255,.6) 35%,rgba(255,255,255,.35) 65%,rgba(255,255,255,0) 100%)}
 .on-index .hd{mix-blend-mode:normal;color:#000;align-items:baseline}
@@ -226,6 +236,7 @@ footer.sf{margin-top:120px;display:flex;justify-content:space-between;font:500 1
 </head>
 <body class="on-index">
 
+<div id="cur" aria-hidden="true"><div class="d"><span></span></div></div>
 <div id="loader"><span class="n">Ibrahim Said Kilany</span><span class="c" id="lc">000</span></div>
 
 <header class="hd">
@@ -728,6 +739,27 @@ const LW={"actors-carnival":42.1,"ada":18.5,"al-tamimi":48.8,"alothman":33.7,"al
 document.getElementById("cg").innerHTML=CL.map(([f,n,u])=>{const im=`<img src="img/logos/${f}.png" alt="${esc(n)}" loading="lazy" style="--w:${LW[f]}">`;
  if(!u)return `<div class="cl" title="${esc(n)}">${im}</div>`;
  const ext=u[0]!=="#";return `<a class="cl" href="${u}"${ext?' target="_blank" rel="noopener noreferrer"':''} aria-label="${esc(n)}${ext?' — opens website in a new tab':' — case study'}">${im}<span class="nm"><span>${esc(n)}</span><span>${ext?"↗":"→"}</span></span></a>`}).join("");
+
+/* ---------- custom cursor ---------- */
+(()=>{if(!matchMedia("(hover:hover) and (pointer:fine)").matches)return;
+const c=document.getElementById("cur"),d=c.querySelector(".d"),t=d.querySelector("span");
+const red=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let x=-100,y=-100,cx=x,cy=y,shown=false,lbl="";
+document.documentElement.classList.add("hascur");c.style.display="block";
+const set=(cls,txt)=>{c.classList.toggle("lab",cls==="lab");c.classList.toggle("lnk",cls==="lnk");if(txt&&txt!==lbl){t.textContent=txt;lbl=txt}};
+addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;x=e.clientX;y=e.clientY;if(!shown){cx=x;cy=y;shown=true}c.classList.remove("off");
+const el=e.target;
+if(el.closest("input,textarea,select,[contenteditable]")){c.classList.add("off");return}
+const tile=el.closest(".tile");
+if(tile&&el.closest(".im,.lb,.ph")){set("lab",tile.classList.contains("nda")?"Request":"View")}
+else if(el.closest("#index")){set("lab","Drag")}
+else if(el.closest(".wr")){set("lab",el.closest(".wr").classList.contains("nda")?"Request":"View")}
+else if(el.closest("a,button,label,.opt")){set("lnk")}
+else set("")},{passive:true});
+document.addEventListener("mouseleave",()=>c.classList.add("off"));
+addEventListener("blur",()=>c.classList.add("off"));
+(function loop(){const k=red?1:.28;cx+=(x-cx)*k;cy+=(y-cy)*k;c.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)})();
+})();
 </script>
 </body>
 </html>
