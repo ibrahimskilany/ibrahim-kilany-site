@@ -232,7 +232,7 @@ html.hascur,html.hascur *{cursor:none!important}
 html.hascur input,html.hascur textarea,html.hascur select,html.hascur [contenteditable]{cursor:auto!important}
 
 /* ---------- sound toggle ---------- */
-.snd{position:fixed;right:var(--g);bottom:16px;z-index:31;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 30px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;color:#000}
+.snd{position:fixed;right:var(--g);bottom:16px;z-index:31;width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;color:#000}
 .snd svg{width:16px;height:16px}
 .snd .x{opacity:0}.snd .w,.snd .x{transition:opacity .2s}
 .snd[aria-pressed="false"] .w{opacity:0}.snd[aria-pressed="false"] .x{opacity:1}.snd[aria-pressed="false"]{color:var(--mute)}
@@ -769,15 +769,17 @@ else if(el.closest("a,button,label,.opt")){set("lnk")}
 else set("")},{passive:true});
 document.addEventListener("mouseleave",()=>c.classList.add("off"));
 addEventListener("blur",()=>c.classList.add("off"));
-(function loop(){const k=red?1:.28;cx+=(x-cx)*k;cy+=(y-cy)*k;c.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)})();
+let raf=0;const loop=()=>{const k=red?1:.28;cx+=(x-cx)*k;cy+=(y-cy)*k;c.style.transform=`translate3d(${cx}px,${cy}px,0)`;raf=(Math.abs(x-cx)+Math.abs(y-cy)>.2)?requestAnimationFrame(loop):0};
+addEventListener("pointermove",()=>{if(!raf)raf=requestAnimationFrame(loop)},{passive:true});
 })();
 
 /* ---------- sound ---------- */
 const SFX=(()=>{let ac=null,out=null,noise=null,on=localStorage.getItem("ik-sound")!=="off",lastT=0,lastEl=null;
 const AC=window.AudioContext||window.webkitAudioContext;
-const init=()=>{if(ac||!AC)return;ac=new AC();const comp=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.55;out.connect(comp).connect(ac.destination);
+const init=()=>{if(ac||!AC)return;ac=new AC({latencyHint:"interactive"});const comp=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.55;out.connect(comp).connect(ac.destination);
  const n=ac.sampleRate*.25;noise=ac.createBuffer(1,n,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1};
-const ready=()=>{if(!on||!AC)return false;init();if(ac.state==="suspended")ac.resume();return ac.state!=="closed"};
+const ready=()=>{if(!on||!ac)return false;if(ac.state==="suspended")ac.resume();return ac.state!=="closed"};
+const warm=()=>{if(on&&!ac)setTimeout(init,60)};addEventListener("pointerdown",warm,{passive:true});addEventListener("keydown",warm);
 const env=(g,t,peak,att,dec)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dec)};
 const tone=(t,f,peak,dec,type="sine",to)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dec*.35);env(g,t,peak,.003,dec);o.connect(g).connect(out);o.start(t);o.stop(t+dec+.02)};
 const hiss=(t,peak,dec,hp)=>{const b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();b.buffer=noise;f.type="highpass";f.frequency.value=hp;env(g,t,peak,.001,dec);b.connect(f).connect(g).connect(out);b.start(t,Math.random()*.2);b.stop(t+dec+.02)};
@@ -786,10 +788,10 @@ const api={
  click(){if(!ready())return;const t=ac.currentTime;tone(t,170,.42,.32,"sine",48);hiss(t,.03,.025,3000)},
  chime(){if(!ready())return;const t=ac.currentTime;tone(t,660,.12,.5);tone(t+.12,990,.1,.7)},
  get on(){return on},
- set(v,quiet){on=v;localStorage.setItem("ik-sound",v?"on":"off");const b=document.getElementById("snd");b.setAttribute("aria-pressed",v);b.setAttribute("aria-label",v?"Sound on":"Sound off");if(v&&!quiet)api.tick(1.4)}};
+ set(v,quiet){on=v;if(v&&!quiet)init();localStorage.setItem("ik-sound",v?"on":"off");const b=document.getElementById("snd");b.setAttribute("aria-pressed",v);b.setAttribute("aria-label",v?"Sound on":"Sound off");if(v&&!quiet)api.tick(1.4)}};
 const HOV="a,button,.tile .im,.tile .ph,.opt,input[type=range],select";
 addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest(HOV);if(el&&el!==lastEl)api.tick();lastEl=el},{passive:true});
-document.addEventListener("click",e=>{const el=e.target.closest("a,button,.opt");if(el&&el.id!=="snd")api.click()},true);
+document.addEventListener("click",e=>{const el=e.target.closest("a,button,.opt");if(el&&el.id!=="snd")setTimeout(api.click,0)},true);
 let dragAcc=0,px=null,py=null;
 addEventListener("pointermove",e=>{const g=document.getElementById("index");if(!g||!g.classList.contains("drag")){px=null;return}
  if(px!==null){dragAcc+=Math.hypot(e.clientX-px,e.clientY-py);if(dragAcc>130){dragAcc=0;api.tick(.6)}}px=e.clientX;py=e.clientY},{passive:true});
