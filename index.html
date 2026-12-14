@@ -230,6 +230,13 @@ footer.sf{margin-top:120px;display:flex;justify-content:space-between;font:500 1
 #cur.off .d{opacity:0}
 html.hascur,html.hascur *{cursor:none!important}
 html.hascur input,html.hascur textarea,html.hascur select,html.hascur [contenteditable]{cursor:auto!important}
+
+/* ---------- sound toggle ---------- */
+.snd{font:500 12px/1 var(--f);text-transform:uppercase;color:var(--mute);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.snd,.snd>*{flex:none}.snd{margin-left:4px}.snd svg{width:13px;height:13px}
+.snd b{font-weight:500;color:#000;min-width:22px;text-align:left}
+.snd .w{transition:opacity .2s}.snd[aria-pressed="false"] .w{opacity:0}.snd[aria-pressed="false"] b{color:var(--mute)}
+@media(max-width:560px){.snd .t,.snd b{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:19;pointer-events:none;background:linear-gradient(rgba(255,255,255,.7) 0,rgba(255,255,255,.6) 35%,rgba(255,255,255,.35) 65%,rgba(255,255,255,0) 100%)}
 .hd{mix-blend-mode:normal;color:#000;align-items:baseline}
@@ -379,6 +386,7 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:
     <button data-go="brief"><sup>04</sup>Brief</button>
     <button data-go="contact"><sup>05</sup>Contact</button>
     <span class="clock" id="clock">CAI --:-- --</span>
+    <button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" stroke="none"/><path class="w" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9"/></svg><span class="t">Sound</span><b>On</b></button>
   </div>
 </nav>
 
@@ -640,10 +648,10 @@ function route(){
   else{closeNda();
   if(cards[h]){card(h);if(!view)show("index")}
   else{card(null);base=h;if(p){project(p);show("project")}else show(["work","brief"].includes(h)?h:"index")}}
-  document.querySelectorAll(".menu button").forEach(b=>{const g=b.dataset.go,on=g===h||(!cards[h]&&g==="work"&&(p||(q&&base==="work")));b.classList.toggle("on",!!on);b.lastChild.textContent=(cards[g]&&g===h)?"Close":g[0].toUpperCase()+g.slice(1)});
+  document.querySelectorAll(".menu button[data-go]").forEach(b=>{const g=b.dataset.go,on=g===h||(!cards[h]&&g==="work"&&(p||(q&&base==="work")));b.classList.toggle("on",!!on);b.lastChild.textContent=(cards[g]&&g===h)?"Close":g[0].toUpperCase()+g.slice(1)});
 }
 document.querySelector(".menu").addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;
+  const b=e.target.closest("button[data-go]");if(!b)return;
   const g=b.dataset.go,h=location.hash.slice(1);
   if(cards[g]&&h===g){location.hash=base;return}
   if(g===h){route();return}
@@ -716,7 +724,7 @@ form.addEventListener("submit",async e=>{
     clearTimeout(tm);const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)==="true";
   }catch(err){ok=false}
   sending=false;btn.textContent="Send brief";btn.disabled=false;
-  $("#d-sent").hidden=!ok;$("#d-manual").hidden=ok;$("#bmail").hidden=ok;
+  $("#d-sent").hidden=!ok;if(ok&&typeof SFX!=="undefined")SFX.chime();$("#d-manual").hidden=ok;$("#bmail").hidden=ok;
   if(ok){try{localStorage.removeItem(KEY)}catch(e){}}
   $("#done").classList.add("on");$("#done").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
 });
@@ -762,6 +770,31 @@ document.addEventListener("mouseleave",()=>c.classList.add("off"));
 addEventListener("blur",()=>c.classList.add("off"));
 (function loop(){const k=red?1:.28;cx+=(x-cx)*k;cy+=(y-cy)*k;c.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)})();
 })();
+
+/* ---------- sound ---------- */
+const SFX=(()=>{let ac=null,out=null,noise=null,on=localStorage.getItem("ik-sound")!=="off",lastT=0,lastEl=null;
+const AC=window.AudioContext||window.webkitAudioContext;
+const init=()=>{if(ac||!AC)return;ac=new AC();const comp=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.55;out.connect(comp).connect(ac.destination);
+ const n=ac.sampleRate*.25;noise=ac.createBuffer(1,n,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1};
+const ready=()=>{if(!on||!AC)return false;init();if(ac.state==="suspended")ac.resume();return ac.state!=="closed"};
+const env=(g,t,peak,att,dec)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dec)};
+const tone=(t,f,peak,dec,type="sine",to)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dec*.35);env(g,t,peak,.003,dec);o.connect(g).connect(out);o.start(t);o.stop(t+dec+.02)};
+const hiss=(t,peak,dec,hp)=>{const b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();b.buffer=noise;f.type="highpass";f.frequency.value=hp;env(g,t,peak,.001,dec);b.connect(f).connect(g).connect(out);b.start(t,Math.random()*.2);b.stop(t+dec+.02)};
+const api={
+ tick(v=1){if(!ready())return;const n=performance.now();if(n-lastT<45)return;lastT=n;const t=ac.currentTime;tone(t,2300+Math.random()*250,.035*v,.035,"triangle");hiss(t,.018*v,.012,5500)},
+ click(){if(!ready())return;const t=ac.currentTime;tone(t,170,.42,.32,"sine",48);hiss(t,.03,.025,3000)},
+ chime(){if(!ready())return;const t=ac.currentTime;tone(t,660,.12,.5);tone(t+.12,990,.1,.7)},
+ get on(){return on},
+ set(v,quiet){on=v;localStorage.setItem("ik-sound",v?"on":"off");const b=document.getElementById("snd");b.setAttribute("aria-pressed",v);b.querySelector("b").textContent=v?"On":"Off";if(v&&!quiet)api.tick(1.4)}};
+const HOV="a,button,.tile .im,.tile .ph,.opt,input[type=range],select";
+addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest(HOV);if(el&&el!==lastEl)api.tick();lastEl=el},{passive:true});
+document.addEventListener("click",e=>{const el=e.target.closest("a,button,.opt");if(el&&el.id!=="snd")api.click()},true);
+let dragAcc=0,px=null,py=null;
+addEventListener("pointermove",e=>{const g=document.getElementById("index");if(!g||!g.classList.contains("drag")){px=null;return}
+ if(px!==null){dragAcc+=Math.hypot(e.clientX-px,e.clientY-py);if(dragAcc>130){dragAcc=0;api.tick(.6)}}px=e.clientX;py=e.clientY},{passive:true});
+document.getElementById("snd").addEventListener("click",()=>api.set(!on));
+api.set(on,true);
+return api})();
 </script>
 </body>
 </html>
