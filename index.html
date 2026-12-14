@@ -232,11 +232,12 @@ html.hascur,html.hascur *{cursor:none!important}
 html.hascur input,html.hascur textarea,html.hascur select,html.hascur [contenteditable]{cursor:auto!important}
 
 /* ---------- sound toggle ---------- */
-.snd{font:500 12px/1 var(--f);text-transform:uppercase;color:var(--mute);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.snd,.snd>*{flex:none}.snd{margin-left:4px}.snd svg{width:13px;height:13px}
-.snd b{font-weight:500;color:#000;min-width:22px;text-align:left}
-.snd .w{transition:opacity .2s}.snd[aria-pressed="false"] .w{opacity:0}.snd[aria-pressed="false"] b{color:var(--mute)}
-@media(max-width:560px){.snd .t,.snd b{display:none}}
+.snd{position:fixed;right:var(--g);bottom:16px;z-index:31;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 30px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;color:#000}
+.snd svg{width:16px;height:16px}
+.snd .x{opacity:0}.snd .w,.snd .x{transition:opacity .2s}
+.snd[aria-pressed="false"] .w{opacity:0}.snd[aria-pressed="false"] .x{opacity:1}.snd[aria-pressed="false"]{color:var(--mute)}
+body.on-index #speed{right:calc(var(--g) + 62px)}
+@media(max-width:900px){.snd{bottom:72px;width:40px;height:40px;border-radius:12px}body.on-index #speed{right:var(--g)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:19;pointer-events:none;background:linear-gradient(rgba(255,255,255,.7) 0,rgba(255,255,255,.6) 35%,rgba(255,255,255,.35) 65%,rgba(255,255,255,0) 100%)}
 .hd{mix-blend-mode:normal;color:#000;align-items:baseline}
@@ -335,6 +336,7 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:
 </section>
 
 <!-- DOCK -->
+<button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Sound on" title="Sound"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" stroke="none"/><path class="w" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9"/><path class="x" d="M11 6l4 4M15 6l-4 4"/></svg></button>
 <nav class="dock" aria-label="Main">
   <div class="card" id="c-about" role="dialog" aria-label="About">
     <div class="top"><span>(About) — Profile</span><span>Art Director</span></div>
@@ -386,7 +388,6 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:
     <button data-go="brief"><sup>04</sup>Brief</button>
     <button data-go="contact"><sup>05</sup>Contact</button>
     <span class="clock" id="clock">CAI --:-- --</span>
-    <button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" stroke="none"/><path class="w" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9"/></svg><span class="t">Sound</span><b>On</b></button>
   </div>
 </nav>
 
@@ -785,7 +786,7 @@ const api={
  click(){if(!ready())return;const t=ac.currentTime;tone(t,170,.42,.32,"sine",48);hiss(t,.03,.025,3000)},
  chime(){if(!ready())return;const t=ac.currentTime;tone(t,660,.12,.5);tone(t+.12,990,.1,.7)},
  get on(){return on},
- set(v,quiet){on=v;localStorage.setItem("ik-sound",v?"on":"off");const b=document.getElementById("snd");b.setAttribute("aria-pressed",v);b.querySelector("b").textContent=v?"On":"Off";if(v&&!quiet)api.tick(1.4)}};
+ set(v,quiet){on=v;localStorage.setItem("ik-sound",v?"on":"off");const b=document.getElementById("snd");b.setAttribute("aria-pressed",v);b.setAttribute("aria-label",v?"Sound on":"Sound off");if(v&&!quiet)api.tick(1.4)}};
 const HOV="a,button,.tile .im,.tile .ph,.opt,input[type=range],select";
 addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest(HOV);if(el&&el!==lastEl)api.tick();lastEl=el},{passive:true});
 document.addEventListener("click",e=>{const el=e.target.closest("a,button,.opt");if(el&&el.id!=="snd")api.click()},true);
