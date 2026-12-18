@@ -592,7 +592,7 @@ tw.innerHTML=tiles.map((t,i)=>t.p.sector?`<a class="tile nda" href="#nda-${t.p.n
 <div class="im marks"><div class="ph" style="aspect-ratio:${t.im.d[0]}/${t.im.d[1]}">N°${pad(t.p.n)} — Under NDA</div>
 <div class="cap">Request access →</div></div></a>`:`<a class="tile" href="#${t.p.id}" data-i="${i}" draggable="false">
 <div class="lb"><span>N°${pad(i%UNI+1)}</span><span>${t.p.name}</span></div>
-<div class="im marks"><img src="${T+t.im.s}.jpg" alt="${t.p.name}, image ${t.k+1}" draggable="false">
+<div class="im marks"><img src="${T+t.im.s}.webp" alt="${t.p.name}, image ${t.k+1}" draggable="false" loading="lazy" decoding="async">
 <div class="cap">${pad(t.k+1,2)} / ${pad(t.p.imgs.length,2)} — ${t.im.d[0]} × ${t.im.d[1]}</div></div></a>`).join("");
 const els=[...tw.children];
 
@@ -641,7 +641,8 @@ idx.addEventListener("wheel",e=>{e.preventDefault();vx-=e.deltaX*.12;vy-=e.delta
 addEventListener("resize",()=>{size();place()});
 
 /* ---- loader with real progress ---- */
-const imgs=els.slice(0,UNI).map(e=>e.querySelector("img")).filter(Boolean);
+const inView=i=>{const w=innerWidth<600?190:280,x=mod((i%COLS)*w,COLS*w)-w,y=mod(((i/COLS)|0)*w,ROWS*w)-w;return x+w>0&&x<innerWidth&&y+w>0&&y<innerHeight};
+const imgs=els.map((e,i)=>inView(i)&&e.querySelector("img")).filter(Boolean);imgs.forEach(im=>{im.loading="eager";im.fetchPriority="high"});
 let got=0;const lc=$("#lc");
 const tick=()=>{got++;lc.textContent=pad(Math.round(got/imgs.length*100))};
 imgs.forEach(im=>im.complete?tick():(im.addEventListener("load",tick,{once:true}),im.addEventListener("error",tick,{once:true})));
@@ -653,8 +654,9 @@ function begin(){
     if(!reduce){intro=performance.now();els.forEach((e,i)=>e._d=200+Math.random()*700)}
   }
 }
-const wait=setInterval(()=>{if(got>=imgs.length){clearInterval(wait);setTimeout(begin,350)}},100);
-setTimeout(begin,7000);
+if(!imgs.length)lc.textContent="100";
+const wait=setInterval(()=>{if(got>=imgs.length){clearInterval(wait);setTimeout(begin,250)}},80);
+setTimeout(begin,3000);
 
 /* ---- work list ---- */
 $("#wcount").textContent=pad(P.length,2)+" projects + "+pad(N.length,2)+" under NDA";
