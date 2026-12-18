@@ -10,7 +10,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from . import captions, scheduler
-from .config import Account, Config
+from .config import Account, Config, load_config
 from .db import Database, Video, utcnow
 from .publishers import NeedsAuth, PermanentError, PublishError, make_publisher
 from .tokens import TokenStore
@@ -34,12 +34,32 @@ class Relay:
         self.paused = threading.Event()   # set = posting paused (downloading continues)
         self.wake = asyncio.Event()
         self._loop: asyncio.AbstractEventLoop | None = None
+        self.telegram_event = asyncio.Event()   # set when Telegram settings or login change
+        self.telegram_authorized: bool | None = None
+        self.tg_client = None                   # the watcher's connected client, when running
         self.telegram_status = "not started"
+
+    def reload(self) -> None:
+        """Re-read config.yaml + settings.json (after changes made in the dashboard)."""
+        if self.cfg.config_path is not None:
+            self.cfg = load_config(self.cfg.config_path)
+
+    def telegram_changed(self) -> None:
+        """Ask the Telegram watcher to restart with the new settings; safe from any thread."""
+        if self._loop is not None:
+            self._loop.call_soon_threadsafe(self.telegram_event.set)
+
+    def run_async(self, coro, timeout: float):
+        """Run a coroutine on the app's event loop from another thread and wait for it."""
+        if self._loop is None:
+            coro.close()
+            raise RuntimeError("The app is still starting; try again in a moment")
+        return asyncio.run_coroutine_threadsafe(coro, self._loop).result(timeout)
 
     # ---- intake -------------------------------------------------------------
     def ingest(self, path: Path, *, chat_id: int, message_id: int, chat_title: str | None,
                caption: str, duration: float | None = None, width: int | None = None,
-               height: int | None = None) -> int | None:
+               height: int | None = None, thumb: Path | None = None) -> int | None:
         """Register a downloaded video and queue it for every enabled account.
 
         Returns the video id, or None if the same video was already seen (the file is removed).
@@ -48,13 +68,23 @@ class Relay:
         if self.db.has_sha(digest) or self.db.has_message(chat_id, message_id):
             log.info("Skipping duplicate video from %s (message %s)", chat_title or chat_id, message_id)
             path.unlink(missing_ok=True)
+            if thumb:
+                thumb.unlink(missing_ok=True)
             return None
         final = self.cfg.videos_dir / f"{digest[:16]}{path.suffix.lower() or '.mp4'}"
         if path.resolve() != final.resolve():
             shutil.move(str(path), final)
+        thumb_path = None
+        if thumb and thumb.is_file():
+            thumbs = self.cfg.videos_dir / "thumbs"
+            thumbs.mkdir(exist_ok=True)
+            thumb_final = thumbs / f"{digest[:16]}.jpg"
+            shutil.move(str(thumb), thumb_final)
+            thumb_path = str(thumb_final)
         vid = self.db.add_video(chat_id=chat_id, message_id=message_id, chat_title=chat_title,
                                 file_path=str(final), sha256=digest, caption=caption or "",
-                                duration=duration, width=width, height=height)
+                                duration=duration, width=width, height=height,
+                                thumb_path=thumb_path)
         now = utcnow()
         for acc in self.cfg.enabled_accounts:
             when = scheduler.next_time(acc, self.db, now, self.cfg.timezone)
@@ -69,14 +99,19 @@ class Relay:
         if self._loop is not None:
             self._loop.call_soon_threadsafe(self.wake.set)
 
-    def ingest_local_file(self, src: Path, caption: str = "") -> int | None:
+    def ingest_local_file(self, src: Path, caption: str = "", thumb_jpeg: bytes | None = None
+                          ) -> int | None:
         """Queue a video file from this device (used by the dashboard upload and `add-file`)."""
         tmp = self.cfg.videos_dir / f"incoming-{src.name}"
         shutil.copy2(src, tmp)
         # local files get a synthetic chat id 0 and a unique negative message id
         msg_id = -int(utcnow().timestamp() * 1000)
-        return self.ingest(tmp, chat_id=0, message_id=msg_id, chat_title="(added manually)",
-                           caption=caption)
+        thumb = None
+        if thumb_jpeg and thumb_jpeg[:3] == b"\xff\xd8\xff":  # only accept real JPEG data
+            thumb = self.cfg.videos_dir / f"incoming-{msg_id}.jpg"
+            thumb.write_bytes(thumb_jpeg)
+        return self.ingest(tmp, chat_id=0, message_id=msg_id, chat_title="Added by hand",
+                           caption=caption, thumb=thumb)
 
     # ---- posting ------------------------------------------------------------
     def recover_interrupted(self) -> None:

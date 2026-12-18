@@ -1,6 +1,12 @@
-"""Loads config.yaml, expanding ${ENV_VAR} references from the environment / .env file."""
+"""Loads settings.
+
+Two sources, both optional:
+  * config.yaml (hand-edited, ${ENV_VAR} references filled from the environment / .env)
+  * data/settings.json (written by the dashboard's Setup screen; wins over config.yaml)
+"""
 from __future__ import annotations
 
+import json
 import os
 import re
 from dataclasses import dataclass, field
@@ -66,13 +72,14 @@ class Account:
     schedule: Schedule = field(default_factory=Schedule)
     caption: dict[str, Any] = field(default_factory=dict)  # per-account caption overrides
     options: dict[str, Any] = field(default_factory=dict)
+    source: str = "config"   # "config" (config.yaml) or "app" (added in the dashboard)
 
 
 @dataclass
 class TelegramConfig:
-    api_id: int
-    api_hash: str
-    chats: list[Any]
+    api_id: int = 0
+    api_hash: str = ""
+    chats: list[Any] = field(default_factory=list)
     session: str = "reelrelay"
     min_duration: int = 0
     max_duration: int = 0            # 0 = no limit
@@ -93,6 +100,15 @@ class Config:
     dashboard_host: str = "127.0.0.1"
     dashboard_port: int = 8765
     dashboard_password: str = ""
+    config_path: Path | None = None
+
+    @property
+    def telegram_ready(self) -> bool:
+        return bool(self.telegram.api_id and self.telegram.api_hash)
+
+    @property
+    def settings_path(self) -> Path:
+        return self.data_dir / "settings.json"
 
     def account(self, name: str) -> Account:
         for a in self.accounts:
@@ -145,11 +161,15 @@ def _parse_schedule(raw: dict[str, Any] | None, where: str) -> Schedule:
 
 def parse_config(raw: dict[str, Any], base_dir: Path) -> Config:
     raw = _expand(raw or {})
+    return _build(raw, base_dir)
+
+
+def _build(raw: dict[str, Any], base_dir: Path) -> Config:
     tg = raw.get("telegram") or {}
     try:
         telegram = TelegramConfig(
-            api_id=int(tg["api_id"]),
-            api_hash=str(tg["api_hash"]),
+            api_id=int(tg.get("api_id") or 0),
+            api_hash=str(tg.get("api_hash") or ""),
             chats=list(tg.get("chats") or []),
             session=str(tg.get("session", "reelrelay")),
             min_duration=int(tg.get("min_duration", 0)),
@@ -157,8 +177,8 @@ def parse_config(raw: dict[str, Any], base_dir: Path) -> Config:
             vertical_only=bool(tg.get("vertical_only", False)),
             catch_up_limit=int(tg.get("catch_up_limit", 0)),
         )
-    except KeyError as e:
-        raise ConfigError(f"telegram.{e.args[0]} is required") from None
+    except (TypeError, ValueError) as e:
+        raise ConfigError(f"telegram settings are invalid: {e}") from None
 
     accounts: list[Account] = []
     seen: set[str] = set()
@@ -180,11 +200,14 @@ def parse_config(raw: dict[str, Any], base_dir: Path) -> Config:
             schedule=_parse_schedule(a.get("schedule"), where),
             caption=dict(a.get("caption") or {}),
             options=dict(a.get("options") or {}),
+            source=str(a.get("source", "config")),
         ))
 
-    data_dir = Path(raw.get("data_dir", "./data"))
-    if not data_dir.is_absolute():
-        data_dir = (base_dir / data_dir).resolve()
+    data_dir = resolve_data_dir(raw, base_dir)
+    try:
+        tz = ZoneInfo(str(raw.get("timezone") or "UTC"))
+    except Exception:
+        raise ConfigError(f"Unknown timezone {raw.get('timezone')!r}") from None
 
     dash = dict(raw.get("dashboard") or {})
     host = str(dash.get("host", "127.0.0.1"))
@@ -197,7 +220,7 @@ def parse_config(raw: dict[str, Any], base_dir: Path) -> Config:
         dashboard_port=int(dash.get("port", 8765)),
         dashboard_password=password,
         data_dir=data_dir,
-        timezone=ZoneInfo(str(raw.get("timezone", "UTC"))),
+        timezone=tz,
         telegram=telegram,
         accounts=accounts,
         captions=dict(raw.get("captions") or {}),
@@ -207,14 +230,64 @@ def parse_config(raw: dict[str, Any], base_dir: Path) -> Config:
     )
 
 
+def resolve_data_dir(raw: dict[str, Any], base_dir: Path) -> Path:
+    data_dir = Path(str(raw.get("data_dir") or "./data"))
+    if not data_dir.is_absolute():
+        data_dir = (base_dir / data_dir).resolve()
+    return data_dir
+
+
+def read_settings(data_dir: Path) -> dict[str, Any]:
+    p = data_dir / "settings.json"
+    if not p.is_file():
+        return {}
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) or {}
+    except ValueError as e:
+        raise ConfigError(f"{p} is damaged: {e}") from None
+
+
+def write_settings(data_dir: Path, settings: dict[str, Any]) -> None:
+    data_dir.mkdir(parents=True, exist_ok=True)
+    p = data_dir / "settings.json"
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(settings, indent=2, ensure_ascii=False), encoding="utf-8")
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    os.replace(tmp, p)
+
+
+def merge_settings(raw: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
+    """Overlay the dashboard's settings on top of config.yaml (values are taken literally)."""
+    out = dict(raw)
+    if settings.get("timezone"):
+        out["timezone"] = settings["timezone"]
+    tg = dict(out.get("telegram") or {})
+    tg.update({k: v for k, v in (settings.get("telegram") or {}).items() if v not in (None, "")})
+    out["telegram"] = tg
+    caps = dict(out.get("captions") or {})
+    caps.update(settings.get("captions") or {})
+    out["captions"] = caps
+    accounts = {a.get("name"): a for a in (out.get("accounts") or [])}
+    for a in settings.get("accounts") or []:
+        accounts[a.get("name")] = {**a, "source": "app"}
+    out["accounts"] = list(accounts.values())
+    return out
+
+
 def load_config(path: str | Path) -> Config:
+    """config.yaml is optional: without it everything comes from the dashboard's Setup screen."""
     path = Path(path).resolve()
-    if not path.is_file():
-        raise ConfigError(f"Config file not found: {path} (copy config.example.yaml to start)")
     load_dotenv(path.parent / ".env")
-    with path.open(encoding="utf-8") as f:
-        raw = yaml.safe_load(f)
-    cfg = parse_config(raw, path.parent)
+    raw: dict[str, Any] = {}
+    if path.is_file():
+        with path.open(encoding="utf-8") as f:
+            raw = _expand(yaml.safe_load(f) or {})
+    data_dir = resolve_data_dir(raw, path.parent)
+    cfg = _build(merge_settings(raw, read_settings(data_dir)), path.parent)
+    cfg.config_path = path
     for d in (cfg.data_dir, cfg.videos_dir, cfg.tokens_dir):
         d.mkdir(parents=True, exist_ok=True)
     return cfg

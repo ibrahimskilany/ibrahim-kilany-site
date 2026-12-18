@@ -8,8 +8,6 @@ pkg install -y python termux-api
 python -m venv .venv
 .venv/bin/pip install --upgrade pip
 .venv/bin/pip install -e .
-[ -f .env ] || cp .env.example .env
-[ -f config.yaml ] || cp config.example.yaml config.yaml
 mkdir -p ~/.termux/boot
 cat > ~/.termux/boot/reelrelay.sh <<BOOT
 #!/data/data/com.termux/files/usr/bin/bash
@@ -18,10 +16,6 @@ cd "$PWD" && .venv/bin/reelrelay run >> data/console.log 2>&1
 BOOT
 chmod +x ~/.termux/boot/reelrelay.sh android/*.sh
 echo
-echo "Done. Next:"
-echo "  1. Edit .env and config.yaml:   nano .env    nano config.yaml"
-echo "  2. Log in to Telegram once:     .venv/bin/reelrelay telegram-login"
-echo "     then list your groups:       .venv/bin/reelrelay list-chats"
-echo "  3. Connect accounts:            .venv/bin/reelrelay auth my_youtube   (etc.)"
-echo "  4. Start:                       bash android/start.sh"
-echo "Optional: install the Termux:Boot app (F-Droid) and open it once to start ReelRelay when the phone boots."
+echo "Installed. Start it with:  bash android/start.sh"
+echo "Then finish setup in the page that opens (http://127.0.0.1:8765)."
+echo "Optional: install Termux:Boot (F-Droid) and open it once so ReelRelay starts with the phone."

@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS videos (
     height      INTEGER,
     created_at  TEXT NOT NULL,
     files_removed INTEGER NOT NULL DEFAULT 0,
+    thumb_path  TEXT,
     UNIQUE (chat_id, message_id)
 );
 CREATE TABLE IF NOT EXISTS posts (
@@ -73,6 +74,7 @@ class Video:
     height: int | None
     created_at: str
     files_removed: int
+    thumb_path: str | None = None
 
 
 @dataclass
@@ -98,6 +100,9 @@ class Database:
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA foreign_keys=ON")
         self._conn.executescript(SCHEMA)
+        cols = {r[1] for r in self._conn.execute("PRAGMA table_info(videos)")}
+        if "thumb_path" not in cols:  # databases made before thumbnails existed
+            self._conn.execute("ALTER TABLE videos ADD COLUMN thumb_path TEXT")
         self._lock = threading.RLock()
 
     def close(self) -> None:
@@ -117,12 +122,13 @@ class Database:
 
     def add_video(self, *, chat_id: int, message_id: int, chat_title: str | None, file_path: str,
                   sha256: str, caption: str, duration: float | None = None,
-                  width: int | None = None, height: int | None = None) -> int:
+                  width: int | None = None, height: int | None = None,
+                  thumb_path: str | None = None) -> int:
         cur = self._q(
             "INSERT INTO videos (chat_id, message_id, chat_title, file_path, sha256, caption,"
-            " duration, width, height, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            " duration, width, height, created_at, thumb_path) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (chat_id, message_id, chat_title, file_path, sha256, caption, duration, width, height,
-             to_iso(utcnow())))
+             to_iso(utcnow()), thumb_path))
         return int(cur.lastrowid)
 
     def get_video(self, video_id: int) -> Video:
@@ -200,6 +206,10 @@ class Database:
         self._q("UPDATE posts SET status='pending', attempts=0, error=NULL, scheduled_for=?"
                 " WHERE id=? AND status IN ('failed','skipped')", (to_iso(when), post_id))
 
+    def posts_for_video(self, video_id: int) -> list[Post]:
+        rows = self._q("SELECT * FROM posts WHERE video_id=? ORDER BY id", (video_id,)).fetchall()
+        return [Post(**dict(r)) for r in rows]
+
     def reschedule(self, post_id: int, when: datetime) -> None:
         self._q("UPDATE posts SET scheduled_for=? WHERE id=? AND status='pending'",
                 (to_iso(when), post_id))
@@ -208,14 +218,17 @@ class Database:
         rows = self._q("SELECT * FROM posts WHERE status='posting'").fetchall()
         return [Post(**dict(r)) for r in rows]
 
-    def list_posts(self, status: str | None = None, limit: int = 50) -> list[sqlite3.Row]:
-        sql = ("SELECT p.*, v.chat_title, v.message_id, v.caption FROM posts p"
+    def list_posts(self, status: str | None = None, limit: int = 50,
+                   order: str = "DESC") -> list[sqlite3.Row]:
+        sql = ("SELECT p.*, v.chat_title, v.message_id, v.caption, v.thumb_path, v.duration"
+               " FROM posts p"
                " JOIN videos v ON v.id = p.video_id")
         params: tuple = ()
         if status:
             sql += " WHERE p.status=?"
             params = (status,)
-        sql += " ORDER BY p.scheduled_for DESC, p.id DESC LIMIT ?"
+        direction = "ASC" if order.upper() == "ASC" else "DESC"
+        sql += f" ORDER BY p.scheduled_for {direction}, p.id {direction} LIMIT ?"
         return self._q(sql, params + (limit,)).fetchall()
 
     def counts(self) -> Iterator[sqlite3.Row]:

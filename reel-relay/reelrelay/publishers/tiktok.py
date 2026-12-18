@@ -89,25 +89,36 @@ class TikTokPublisher(Publisher):
                 grant_type="refresh_token", refresh_token=stored["refresh_token"]))
         return stored["access_token"]
 
-    def authorize(self) -> None:
-        redirect = self.opt("redirect_uri", required=True)
-        state = secrets.token_urlsafe(16)
-        url = AUTHORIZE + "?" + urllib.parse.urlencode({
+    def auth_url(self, state: str) -> str:
+        return AUTHORIZE + "?" + urllib.parse.urlencode({
             "client_key": self.opt("client_key", required=True),
             "scope": "user.info.basic,video.publish",
             "response_type": "code",
-            "redirect_uri": redirect,
+            "redirect_uri": self.opt("redirect_uri", required=True),
             "state": state,
         })
-        print("1. Open this link, log in to the TikTok account and approve:\n\n   " + url + "\n")
-        print("2. You'll land on your redirect page. Copy the FULL address from the browser bar.")
-        pasted = input("Paste it here: ").strip()
+
+    def auth_finish(self, pasted: str, state: str) -> None:
+        """pasted: the full address TikTok sent the browser to (or just the code)."""
+        pasted = pasted.strip()
         query = urllib.parse.parse_qs(urllib.parse.urlparse(pasted).query) if "?" in pasted else {}
+        if query.get("error"):
+            raise PermanentError(f"TikTok said: {query.get('error_description', query['error'])[0]}")
         code = (query.get("code") or [pasted])[0]
+        if not code:
+            raise PermanentError("No code found in what was pasted")
         if query.get("state") and query["state"][0] != state:
-            raise PermanentError("State mismatch: start the auth again")
-        data = self._token_request(grant_type="authorization_code", code=code, redirect_uri=redirect)
+            raise PermanentError("That link is from an older attempt: start again")
+        data = self._token_request(grant_type="authorization_code", code=code,
+                                   redirect_uri=self.opt("redirect_uri", required=True))
         self._save_token(data)
+
+    def authorize(self) -> None:
+        state = secrets.token_urlsafe(16)
+        print("1. Open this link, log in to the TikTok account and approve:\n\n   "
+              + self.auth_url(state) + "\n")
+        print("2. You'll land on your redirect page. Copy the FULL address from the browser bar.")
+        self.auth_finish(input("Paste it here: "), state)
 
     # ---- API ----------------------------------------------------------------
     def _api(self, path: str, body: dict) -> dict:

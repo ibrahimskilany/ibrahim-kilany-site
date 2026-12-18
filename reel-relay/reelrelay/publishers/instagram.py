@@ -50,28 +50,37 @@ class InstagramPublisher(Publisher):
             raise PublishError(f"Instagram network error: {e}") from e
         return raise_for(r, f"POST {path}")
 
-    def authorize(self) -> None:
+    def exchange_token(self, short: str) -> None:
         """Swap a short-lived user token (from Graph API Explorer) for a ~60 day one and store it."""
-        app_id = self.opt("app_id", required=True)
-        app_secret = self.opt("app_secret", required=True)
-        short = input("Paste a user access token with instagram_basic, instagram_content_publish,\n"
-                      "pages_show_list and business_management permissions: ").strip()
         r = self.http.get(f"{GRAPH}/{self.version}/oauth/access_token", params={
-            "grant_type": "fb_exchange_token", "client_id": app_id,
-            "client_secret": app_secret, "fb_exchange_token": short}, timeout=60)
+            "grant_type": "fb_exchange_token", "client_id": self.opt("app_id", required=True),
+            "client_secret": self.opt("app_secret", required=True),
+            "fb_exchange_token": short.strip()}, timeout=60)
         data = raise_for(r, "token exchange")
         self.tokens.save(self.account.name, {
             "access_token": data["access_token"],
             "obtained_at": datetime.now(timezone.utc).isoformat(),
             "expires_in": data.get("expires_in"),
         })
+
+    def instagram_accounts(self) -> list[dict]:
+        """Instagram professional accounts this token can post to: [{id, username, page}]."""
+        pages = self._get("me/accounts", fields="name,instagram_business_account{id,username}")
+        out = []
+        for p in pages.get("data", []):
+            ig = p.get("instagram_business_account")
+            if ig:
+                out.append({"id": ig["id"], "username": ig.get("username"), "page": p.get("name")})
+        return out
+
+    def authorize(self) -> None:
+        self.exchange_token(input("Paste a user access token with instagram_basic, "
+                                  "instagram_content_publish,\npages_show_list and business_management "
+                                  "permissions: "))
         if not self.opt("ig_user_id"):
-            pages = self._get("me/accounts", fields="name,instagram_business_account{id,username}")
             print("Instagram accounts reachable with this token (put the id in options.ig_user_id):")
-            for p in pages.get("data", []):
-                ig = p.get("instagram_business_account")
-                if ig:
-                    print(f"  {ig['id']}  @{ig.get('username')}  (page: {p.get('name')})")
+            for a in self.instagram_accounts():
+                print(f"  {a['id']}  @{a['username']}  (page: {a['page']})")
 
     def check(self) -> str:
         uid = self.opt("ig_user_id", required=True)

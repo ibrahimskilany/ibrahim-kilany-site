@@ -38,6 +38,19 @@ class YouTubePublisher(Publisher):
         from googleapiclient.discovery import build
         return build("youtube", "v3", credentials=self._credentials(), cache_discovery=False)
 
+    def web_auth_start(self, redirect_uri: str):
+        """Begin sign-in from the dashboard. Returns (google_url, state, flow)."""
+        from google_auth_oauthlib.flow import Flow
+        secrets = self.opt("client_secrets_file", required=True)
+        flow = Flow.from_client_secrets_file(secrets, SCOPES, redirect_uri=redirect_uri)
+        url, state = flow.authorization_url(access_type="offline", prompt="consent",
+                                            include_granted_scopes="true")
+        return url, state, flow
+
+    def web_auth_finish(self, flow, code: str) -> None:
+        flow.fetch_token(code=code)
+        self.tokens.save(self.account.name, json.loads(flow.credentials.to_json()))
+
     def authorize(self) -> None:
         from google_auth_oauthlib.flow import InstalledAppFlow
         secrets = self.opt("client_secrets_file", required=True)

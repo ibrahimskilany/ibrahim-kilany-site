@@ -15,6 +15,10 @@ from .relay import Relay
 log = logging.getLogger("reelrelay.telegram")
 
 
+class NotLoggedIn(Exception):
+    pass
+
+
 def make_client(cfg: Config) -> TelegramClient:
     return TelegramClient(str(cfg.session_path), cfg.telegram.api_id, cfg.telegram.api_hash,
                           device_model="ReelRelay", app_version="1.0")
@@ -68,15 +72,27 @@ class TelegramWatcher:
                 if not path:
                     log.warning("Download of message %s returned nothing", message.id)
                     return
+                thumb = None
+                try:  # the preview frame Telegram stores with the video (used by the dashboard)
+                    t = await self.client.download_media(
+                        message, file=str(tmp.with_suffix(".jpg")), thumb=-1)
+                    thumb = Path(t) if t else None
+                except Exception:
+                    log.debug("No thumbnail for message %s", message.id)
                 self.relay.ingest(Path(path), chat_id=chat_id, message_id=message.id,
-                                  chat_title=chat_title, caption=message.message or "", **info)
+                                  chat_title=chat_title, caption=message.message or "",
+                                  thumb=thumb, **info)
         finally:
             self.relay.db.set_last_message_id(chat_id, message.id)
 
     async def catch_up(self) -> None:
         """Pick up videos posted while the app was off (or the last N on first run)."""
         for chat in list(self.chat_ids):
-            entity = await self.client.get_entity(chat)
+            try:
+                entity = await self.client.get_entity(chat)
+            except Exception as e:
+                log.warning("Can't catch up on chat %s: %s", chat, e)
+                continue
             title = utils.get_display_name(entity)
             last = self.relay.db.last_message_id(chat)
             if last is None:
@@ -97,16 +113,27 @@ class TelegramWatcher:
 
     async def run(self) -> None:
         self.relay.telegram_status = "connecting"
+        self.relay.telegram_authorized = None   # unknown until Telegram answers
         await self.client.connect()
         if not await self.client.is_user_authorized():
-            self.relay.telegram_status = "not logged in: run the Telegram login step"
-            raise RuntimeError("Telegram is not logged in. Run: reelrelay telegram-login")
+            self.relay.telegram_authorized = False
+            self.relay.telegram_status = "not logged in yet"
+            raise NotLoggedIn("Telegram is not logged in yet: use Setup in the dashboard")
+        self.relay.telegram_authorized = True
+        self.relay.tg_client = self.client
         await self.client.get_dialogs()  # makes numeric chat ids resolvable
         for chat in self.cfg.telegram.chats:
-            entity = await self.client.get_entity(chat)
+            try:
+                entity = await self.client.get_entity(chat)
+            except Exception as e:  # left the group, typo, etc.: keep watching the others
+                log.warning("Can't open Telegram chat %s (%s); skipping it", chat, e)
+                continue
             self.chat_ids.add(utils.get_peer_id(entity))
         if not self.chat_ids:
-            log.warning("telegram.chats is empty: nothing to watch. Run `reelrelay list-chats`.")
+            self.relay.telegram_status = "connected, no groups picked yet"
+            log.info("Telegram connected. Pick the groups to watch in Setup.")
+            await self.client.run_until_disconnected()
+            return
 
         @self.client.on(events.NewMessage(chats=list(self.chat_ids)))
         async def on_new(event: events.NewMessage.Event) -> None:

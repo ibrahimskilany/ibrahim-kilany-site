@@ -37,38 +37,72 @@ def _setup_logging(cfg_dir: Path | None = None):
 def cmd_run(cfg, args) -> None:
     from .dashboard import start_dashboard
     from .relay import Relay
-    from .telegram_watcher import TelegramWatcher
+    from .telegram_watcher import NotLoggedIn, TelegramWatcher
 
     logs = _setup_logging(cfg.data_dir)
     relay = Relay(cfg)
     if not args.no_dashboard:
-        start_dashboard(relay, logs)
-    if not cfg.enabled_accounts:
-        log.warning("No enabled accounts in the config: videos will be downloaded but not posted.")
+        url = f"http://127.0.0.1:{cfg.dashboard_port}"
+        try:
+            start_dashboard(relay, logs)
+        except OSError:
+            # Port taken: almost always ReelRelay already running. Never run two (double posts).
+            print(f"ReelRelay is already running. Opening {url}")
+            import webbrowser
+            webbrowser.open(url)
+            return
+        if args.open:
+            import webbrowser
+            webbrowser.open(url)
+
+    async def wait_for_change(seconds: float | None = None) -> None:
+        try:
+            await asyncio.wait_for(relay.telegram_event.wait(), seconds)
+        except asyncio.TimeoutError:
+            pass
+        relay.telegram_event.clear()
 
     async def main() -> None:
         worker = asyncio.create_task(relay.worker())
+        await asyncio.sleep(0)  # let the worker register the event loop
         if args.no_telegram:
             relay.telegram_status = "off (--no-telegram)"
             await worker
             return
         delay = 10
         while True:
-            watcher = TelegramWatcher(cfg, relay)
+            relay.telegram_event.clear()
+            if not relay.cfg.telegram_ready:
+                relay.telegram_status = "not set up yet"
+                relay.telegram_authorized = False
+                log.info("Open the dashboard and follow Setup to connect Telegram.")
+                await wait_for_change()
+                continue
+            watcher = TelegramWatcher(relay.cfg, relay)
+            run = asyncio.create_task(watcher.run())
+            changed = asyncio.create_task(relay.telegram_event.wait())
+            done, _ = await asyncio.wait({run, changed}, return_when=asyncio.FIRST_COMPLETED)
+            changed.cancel()
+            relay.tg_client = None
             try:
-                await watcher.run()
+                await watcher.client.disconnect()
+            except Exception:
+                pass
+            if run not in done:          # settings changed: restart right away
+                run.cancel()
+                log.info("Telegram settings changed; reconnecting")
+                continue
+            err = run.exception()
+            if isinstance(err, NotLoggedIn):
+                await wait_for_change()   # until someone logs in from the dashboard
+                continue
+            if err is None:
                 relay.telegram_status = "disconnected, reconnecting"
                 delay = 10
-            except RuntimeError as e:  # not logged in: nothing to retry
-                log.error("%s", e)
-                await worker
-                return
-            except Exception as e:
-                relay.telegram_status = f"error, retrying in {delay}s"
-                log.error("Telegram connection problem: %s (retrying in %ss)", e, delay)
-            finally:
-                await watcher.client.disconnect()
-            await asyncio.sleep(delay)
+            else:
+                relay.telegram_status = f"connection problem, retrying in {delay}s"
+                log.error("Telegram connection problem: %s (retrying in %ss)", err, delay)
+            await wait_for_change(delay)
             delay = min(delay * 2, 300)
 
     try:
@@ -172,6 +206,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("run", help="watch Telegram and post videos (keeps running)")
     p.add_argument("--no-dashboard", action="store_true")
     p.add_argument("--no-telegram", action="store_true", help="only post what is already queued")
+    p.add_argument("--open", action="store_true", help="open the dashboard in the browser")
     p.set_defaults(fn=cmd_run)
     sub.add_parser("telegram-login", help="log in to Telegram once").set_defaults(fn=cmd_telegram_login)
     sub.add_parser("list-chats", help="show your groups/channels and their IDs").set_defaults(fn=cmd_list_chats)
