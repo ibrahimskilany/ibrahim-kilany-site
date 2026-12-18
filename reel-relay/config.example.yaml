@@ -1,0 +1,70 @@
+# ReelRelay settings. Copy to config.yaml and edit.
+# ${NAME} is read from the .env file next to this one.
+
+timezone: Africa/Cairo           # used for scheduled times (any name from the tz database)
+data_dir: ./data                 # downloaded videos, logins, queue database
+keep_files: false                # delete videos once every account has posted them
+max_attempts: 4                  # tries per post before it is marked failed
+
+telegram:
+  api_id: ${TELEGRAM_API_ID}
+  api_hash: ${TELEGRAM_API_HASH}
+  # Groups/channels you are a member of. Use @username or the numeric ID
+  # shown by `reelrelay list-chats`.
+  chats:
+    - -1001234567890
+    # - "@some_public_channel"
+  max_duration: 180              # seconds; skip longer videos (Shorts allow up to 3 min). 0 = no limit
+  min_duration: 0
+  vertical_only: false           # true = skip landscape videos
+  catch_up_limit: 0              # first start only: also import the last N messages per chat
+
+captions:
+  template: "{caption}\n\n{hashtags}"   # {caption} = the Telegram post text
+  hashtags: ["#reels", "#viral"]
+  strip_links: true              # remove URLs and t.me links from the Telegram text
+  strip_mentions: true           # remove @usernames
+  ignore_source_text: false      # true = post only your hashtags, not the Telegram text
+  add_shorts_tag: true           # YouTube: add #Shorts
+  default_title: "New video"     # YouTube title if the Telegram post has no text
+
+dashboard:
+  host: 127.0.0.1                # 0.0.0.0 = reachable from other devices on your Wi-Fi (needs password)
+  port: 8765
+  password: ${DASHBOARD_PASSWORD:-}
+
+# One entry per account to post to. You can list several accounts of the same platform.
+# schedule.mode:
+#   immediate  post as soon as the video arrives
+#   slots      post at fixed times each day, one video per time (times: ["09:00", "18:00"])
+#   interval   at least N minutes between posts (minutes: 120)
+# Optional for any mode: max_per_day, delay_minutes
+accounts:
+  - name: my_youtube
+    platform: youtube
+    schedule: { mode: immediate, max_per_day: 6 }
+    options:
+      client_secrets_file: ./client_secret.json   # OAuth client (Desktop app) from Google Cloud
+      privacy: public            # public | unlisted | private
+      category_id: "22"          # 22 = People & Blogs, 24 = Entertainment
+      made_for_kids: false
+
+  - name: my_instagram
+    platform: instagram
+    schedule: { mode: slots, times: ["10:00", "15:00", "21:00"] }
+    options:
+      app_id: ${META_APP_ID}
+      app_secret: ${META_APP_SECRET}
+      ig_user_id: ${INSTAGRAM_USER_ID}   # shown by `reelrelay auth my_instagram`
+      share_to_feed: true
+
+  - name: my_tiktok
+    platform: tiktok
+    schedule: { mode: interval, minutes: 120 }
+    options:
+      client_key: ${TIKTOK_CLIENT_KEY}
+      client_secret: ${TIKTOK_CLIENT_SECRET}
+      redirect_uri: https://example.com/tiktok-callback   # must match your TikTok app settings
+      privacy_level: PUBLIC_TO_EVERYONE
+      fallback_to_private: true  # unaudited TikTok apps may only post privately
+      disable_comment: false

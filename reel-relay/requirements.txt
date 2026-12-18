@@ -1,0 +1,6 @@
+telethon>=1.36
+requests>=2.31
+PyYAML>=6.0
+google-api-python-client>=2.120
+google-auth-oauthlib>=1.2
+tzdata>=2024.1

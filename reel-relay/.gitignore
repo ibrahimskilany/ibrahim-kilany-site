@@ -1,0 +1,10 @@
+# secrets and personal data: never commit these
+.env
+config.yaml
+client_secret*.json
+data/
+*.session
+*.session-journal
+.venv/
+__pycache__/
+*.pyc

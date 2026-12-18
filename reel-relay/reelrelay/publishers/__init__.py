@@ -1,0 +1,22 @@
+from __future__ import annotations
+
+from ..config import Account
+from ..tokens import TokenStore
+from .base import NeedsAuth, PermanentError, PublishError, PublishResult, Publisher
+from .instagram import InstagramPublisher
+from .tiktok import TikTokPublisher
+from .youtube import YouTubePublisher
+
+REGISTRY: dict[str, type[Publisher]] = {
+    "youtube": YouTubePublisher,
+    "instagram": InstagramPublisher,
+    "tiktok": TikTokPublisher,
+}
+
+
+def make_publisher(account: Account, tokens: TokenStore) -> Publisher:
+    return REGISTRY[account.platform](account, tokens)
+
+
+__all__ = ["NeedsAuth", "PermanentError", "PublishError", "PublishResult", "Publisher",
+           "make_publisher", "REGISTRY"]
