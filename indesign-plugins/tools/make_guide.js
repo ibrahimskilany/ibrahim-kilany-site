@@ -83,7 +83,20 @@ const PLUGINS = [
   ["qr-code-studio", "QR Code Studio", "Print",
     "Native vector QR codes that stay sharp at any size.",
     ["Website, text, email, phone, SMS, Wi-Fi, vCard", "Any swatch colour; centre, corner or into a frame", "Batch sheets: one code per line, with labels"]],
+  ["contrast-checker", "Contrast Checker", "Colour — accessibility",
+    "WCAG 2.x contrast ratios for text and graphics, measured in the layout, with colour fixes that pass.",
+    ["Ratio for any two swatches or hex codes, AA / AAA, body and large text", "From selection: text colour against frame fill, the object behind or paper", "Suggested passing colour of the same hue, created as a swatch and applied", "Scan the document: every text run, click a failure to jump to it", "List every swatch pair that reaches the target"]],
+  ["pantone-converter", "Pantone Converter", "Colour — Pantone",
+    "Pantone ↔ CMYK, RGB, HEX and Lab through InDesign's colour management, with nearest-Pantone matching by ΔE2000.",
+    ["Uses colour books you own: .acb, .ase, CSV, Pantone Connect swatches", "Any HEX, RGB, CMYK, Lab, swatch or selection → nearest Pantone with ΔE", "Pantone name → HEX, RGB, CMYK, Lab; add as spot or process swatch", "Convert all Pantone spots to process, or keep them with process twins", "Match process swatches to Pantone and optionally replace them"]],
+  ["color-specs", "Color Specs", "Colour — codes",
+    "Writes colour codes next to colour chips automatically, with or without Pantone references.",
+    ["Name, Pantone, CMYK, RGB, HEX and Lab, on separate lines or in one line", "Without Pantone, Pantone swatches only, or exact + nearest match (≈, ΔE)", "Label selected chips; labels stay linked and update in one click", "Tokens {pantone} {cmyk} {hex}… auto-filled in your own layouts", "Build a complete swatch sheet page for brand guidelines"]],
 ];
+const N = PLUGINS.length;
+const WORDS = { 20: "Twenty", 21: "Twenty-one", 22: "Twenty-two", 23: "Twenty-three", 24: "Twenty-four", 25: "Twenty-five" };
+const NW = WORDS[N] || String(N);
+const PRINT_N = PLUGINS.filter((p) => /^Print/.test(p[2])).length;
 
 const SHORT = {
   layoutflow: "Portrait ↔ landscape, stack, distribute, flow, mirror",
@@ -106,6 +119,9 @@ const SHORT = {
   "layer-commander": "Layer templates, solo, lock, move, merge",
   "smart-captions": "Captions from file names and XMP metadata",
   "qr-code-studio": "Vector QR codes, vCards, Wi-Fi and batches",
+  "contrast-checker": "WCAG contrast ratios, layout scan and fixes",
+  "pantone-converter": "Pantone ↔ CMYK / RGB / HEX / Lab, nearest match",
+  "color-specs": "Colour codes auto-filled, with or without Pantone",
 };
 
 const pad = (n, w = 3) => String(n).padStart(w, "0");
@@ -195,7 +211,7 @@ background:linear-gradient(#000,#000) 0 0/7px 1px,linear-gradient(#000,#000) 0 0
 
 /* index list (work list) */
 .wl{margin-top:9mm;border-top:1px solid var(--line)}
-.wr{display:grid;grid-template-columns:13mm 42mm minmax(0,1fr) 28mm 12mm;gap:10px;align-items:baseline;padding:2.6mm 0 2.3mm;border-bottom:1px solid var(--line);font:500 8.4pt/1.2 var(--f);text-transform:uppercase;letter-spacing:-.02em}
+.wr{display:grid;grid-template-columns:13mm 42mm minmax(0,1fr) 28mm 12mm;gap:10px;align-items:baseline;padding:2.25mm 0 2mm;border-bottom:1px solid var(--line);font:500 8.4pt/1.2 var(--f);text-transform:uppercase;letter-spacing:-.02em}
 .wr .n,.wr .y{color:var(--mute);font-size:6.8pt}
 .wr .s{font-weight:300;text-transform:none;letter-spacing:0;color:#555;font-size:8.2pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wr>span:nth-child(4){white-space:nowrap}
@@ -271,20 +287,25 @@ function coverPage() {
       <div class="ph ${i === 0 || i === 1 ? "k" : ""}">${esc(p[2])}</div>
       <span class="cr">+</span>
     </a>`).join("");
+  const allTile = `
+    <a class="cell" href="${BASE}indesign-plugins-all.zip">
+      <div class="lb"><span>N°${pad(N + 1)}</span><span>All plug-ins</span></div>
+      <div class="ph k">Download all ${N} ↓</div>
+    </a>`;
   return `
 <section class="pg" id="cover">
-  ${chrome({ n: 1, label: "Click to explore" }, ["Twenty InDesign plug-ins.", "Layout · Grids · Print · Typography", "macOS → Windows"], "+0000.00", "+0020.00", 0)}
+  ${chrome({ n: 1, label: "Click to explore" }, [NW + " InDesign plug-ins.", "Layout · Grids · Print · Pantone · Colour", "macOS → Windows"], "+0000.00", "+0020.00", 0)}
   <div class="body cv">
-    <div class="row"><div class="lbl">(Guide) — InDesign plug-in collection</div><div class="lbl">20 plug-ins + 01 guide</div></div>
-    <h1 class="huge" style="margin-top:6mm">20 InDesign<br>Plug-ins</h1>
+    <div class="row"><div class="lbl">(Guide) — InDesign plug-in collection</div><div class="lbl">${N} plug-ins + 01 guide</div></div>
+    <h1 class="huge" style="margin-top:6mm">${N} InDesign<br>Plug-ins</h1>
     <div class="row" style="margin-top:7mm;align-items:flex-end">
-      <p class="lead">Twenty panels, each doing one job well: from horizontal and vertical layouts and grid systems to press-ready print production. Built on UXP, for InDesign 2023 (18.5) and later, on macOS and Windows.</p>
+      <p class="lead">${NW} panels, each doing one job well: from horizontal and vertical layouts and grid systems to press-ready print, Pantone and colour accessibility. Built on UXP, for InDesign 2023 (18.5) and later, on macOS and Windows.</p>
       <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
-        <a class="btn" href="${BASE}indesign-plugins-all.zip">Download all 20 ↓</a>
+        <a class="btn" href="${BASE}indesign-plugins-all.zip">Download all ${N} ↓</a>
         <a class="lk" href="${REPO}/tree/${BRANCH}/indesign-plugins">Source code →</a>
       </div>
     </div>
-    <div class="grid" style="grid-template-rows:repeat(5,1fr)">${tiles}</div>
+    <div class="grid" style="grid-template-rows:repeat(${Math.ceil((N + 1) / 4)},1fr)">${tiles}${allTile}</div>
   </div>
 </section>`;
 }
@@ -302,7 +323,7 @@ function indexPage() {
 <section class="pg" id="index">
   ${chrome({ n: 2, label: "Index" }, ["← Back to cover"], "+0002.00", "-0020.00", 1)}
   <div class="body">
-    <div class="row"><div class="lbl">(Index) — Selected plug-ins</div><div class="lbl">20 plug-ins · 07 for print</div></div>
+    <div class="row"><div class="lbl">(Index) — Selected plug-ins</div><div class="lbl">${N} plug-ins · ${pad(PRINT_N, 2)} for print</div></div>
     <h1 class="big">Plug-ins</h1>
     <div class="wl">${rows}</div>
   </div>
@@ -340,7 +361,7 @@ function installPage() {
       <div><dt>Status</dt><dd style="text-transform:none;font-weight:300;font-size:9pt">The line at the foot of each panel says what happened, or what to fix.</dd></div>
     </dl>
     <div class="row" style="margin-top:10mm;justify-content:flex-start;gap:14px;align-items:center">
-      <a class="btn" href="${BASE}indesign-plugins-all.zip">Download all 20 ↓</a>
+      <a class="btn" href="${BASE}indesign-plugins-all.zip">Download all ${N} ↓</a>
       <a class="lk" href="${REPO}/tree/${BRANCH}/indesign-plugins#install">Developer install (UXP Developer Tool) →</a>
     </div>
   </div>
@@ -370,7 +391,7 @@ function plugBlock(i, p) {
     <h2>${esc(title)}</h2>
     <div class="cols">
       <dl class="mt">
-        <div><dt>N°</dt><dd>${n} / 020</dd></div>
+        <div><dt>N°</dt><dd>${n} / ${pad(N)}</dd></div>
         <div><dt>Category</dt><dd>${esc(cat)}</dd></div>
         <div><dt>Platform</dt><dd>macOS · Windows</dd></div>
         <div><dt>Requires</dt><dd>InDesign 18.5+</dd></div>
@@ -392,6 +413,31 @@ function plugBlock(i, p) {
   </article>`;
 }
 
+function pantoneNote() {
+  const src = [
+    ["Books", ".acb files, e.g. from Photoshop or Illustrator ▸ Presets ▸ Color Books"],
+    ["Swatches", ".ase exports, e.g. from Pantone Connect or Adobe Color"],
+    ["CSV", "name,#hex — name,r,g,b — or name,L,a,b"],
+    ["Documents", "Pantone swatches already in an open InDesign file"],
+  ];
+  return `
+  <article class="pj" id="pantone-library">
+    <div class="top"><div class="lbl">(Note) — Pantone library</div><span class="lbl">Used by N°022 + N°023</span></div>
+    <h2>Pantone library</h2>
+    <div class="cols" style="grid-template-columns:minmax(0,1fr) 62mm">
+      <div class="txt">
+        <h3>(Why)</h3>
+        <p>Pantone colour data is licensed by Pantone, so none is bundled with the plug-ins. Pantone Converter and Color Specs build a private library on your computer from the colour books you already own. Load it once; both panels remember it.</p>
+        <h3>(How it matches)</h3>
+        <p>Swatches that already are Pantone colours are always named exactly, without a library. Every other colour is matched to its nearest Pantone with CIEDE2000 (ΔE00) on D50 Lab values: under 2 is very close, over 6 is a different colour.</p>
+      </div>
+      <dl class="mt">
+        ${src.map(([k, v]) => `<div><dt>${k}</dt><dd style="text-transform:none;font-weight:300;font-size:8pt">${v}</dd></div>`).join("")}
+      </dl>
+    </div>
+  </article>`;
+}
+
 function plugPages() {
   let html = "";
   for (let i = 0; i < PLUGINS.length; i += 2) {
@@ -399,7 +445,7 @@ function plugPages() {
     html += `
 <section class="pg">
   ${chrome({ n: pageN, label: "Plug-ins " + pad(i + 1) + "–" + pad(Math.min(i + 2, PLUGINS.length)) }, ["← Back to index"], "+" + pad(i + 1, 4) + ".00", "-" + pad(pageN, 4) + ".00", 3)}
-  <div class="body">${plugBlock(i, PLUGINS[i])}${PLUGINS[i + 1] ? plugBlock(i + 1, PLUGINS[i + 1]) : ""}</div>
+  <div class="body">${plugBlock(i, PLUGINS[i])}${PLUGINS[i + 1] ? plugBlock(i + 1, PLUGINS[i + 1]) : pantoneNote()}</div>
 </section>`;
   }
   return html;
@@ -423,7 +469,7 @@ function helpPage() {
     <div style="margin-top:9mm">${faq.map((q, i) => `<div class="qa"><span class="n">N°${pad(i + 1)}</span><h4>${esc(q[0])}</h4><p>${esc(q[1])}</p></div>`).join("")}</div>
     <a class="next" href="${BASE}indesign-plugins-all.zip" style="position:absolute;left:0;right:0;bottom:6mm">
       <div class="row"><span class="lbl">(Next) — Get the full set</span><span class="lk">indesign-plugins-all.zip ↓</span></div>
-      <h2>Download all 20 →</h2>
+      <h2>Download all ${N} →</h2>
       <div class="row" style="margin-top:5mm"><span class="lbl">© ${YEAR} Ibrahim Said Kilany</span><span class="lbl">All rights reserved</span></div>
     </a>
   </div>

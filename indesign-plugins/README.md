@@ -1,6 +1,6 @@
-# InDesign Plug-in Collection (20 UXP panels)
+# InDesign Plug-in Collection (23 UXP panels)
 
-Twenty Adobe InDesign plug-ins, each doing a different job. They are built on Adobe's
+Twenty-three Adobe InDesign plug-ins, each doing a different job. They are built on Adobe's
 **UXP** plug-in platform, so the same package runs on **macOS and Windows**
 (InDesign 2023 / v18.5 or later).
 
@@ -26,6 +26,9 @@ Twenty Adobe InDesign plug-ins, each doing a different job. They are built on Ad
 | 18 | **Layer Commander** | Layers | Layer templates (print, editorial, packaging, bilingual), move selection, solo, lock others, merge. |
 | 19 | **Smart Captions** | Images | Captions from file names and XMP metadata, figure numbering, auto height, grouping. |
 | 20 | **QR Code Studio** | Print | Vector QR codes for links, email, phone, SMS, Wi-Fi and vCards, plus batch sheets. |
+| 21 | **Contrast Checker** | Colour | WCAG 2.x contrast ratios (AA / AAA, body / large text) for any two swatches or hex codes, from the selection or scanned across the whole layout; suggests and applies a passing colour; lists accessible swatch pairs. |
+| 22 | **Pantone Converter** | Colour | Pantone ↔ CMYK / RGB / HEX / Lab through InDesign's colour management; nearest Pantone (ΔE2000) for any colour; add Pantone as spot or process; convert all Pantone spots to process, or match process swatches to Pantone. |
+| 23 | **Color Specs** | Colour | Auto-fills colour codes (name, Pantone, CMYK, RGB, HEX, Lab) next to colour chips, into `{token}` text frames or as a swatch sheet, with or without Pantone; one click updates them. |
 
 ## Install
 
@@ -57,6 +60,19 @@ then open the panel from **Plugins ▸ _plug-in name_**.
   whatever the document's own ruler units are.
 - Panels remember your last settings.
 - Lists of results (preflight, swatches, layers) can be clicked to jump to the object.
+
+## Pantone data
+
+Pantone colour data is licensed by Pantone, so none ships with these plug-ins. Pantone
+Converter and Color Specs build a library on your computer from colour books you own:
+
+- `.acb` colour books (for example from Photoshop / Illustrator `Presets/Color Books`),
+- `.ase` swatch exchange files (for example exported from Pantone Connect),
+- CSV files (`name,#hex`, `name,r,g,b` or `name,L,a,b` with an `L,a,b` header),
+- Pantone swatches already in an open document (**From document**).
+
+Swatches that already are Pantone colours are always reported by their exact name, even
+without a library. Nearest matches use CIEDE2000 (ΔE00) on D50 Lab values.
 
 ## Build from source
 

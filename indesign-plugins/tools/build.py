@@ -41,6 +41,9 @@ PLUGINS = [
     ("18-layer-commander", "layercommander", "Layer Commander", "Layers", (0x3B, 0x82, 0xF6), False),
     ("19-smart-captions", "smartcaptions", "Smart Captions", "Images", (0xEA, 0xB3, 0x08), False),
     ("20-qr-code-studio", "qrstudio", "QR Code Studio", "Print", (0x11, 0x18, 0x27), False),
+    ("21-contrast-checker", "contrast", "Contrast Checker", "Colour", (0x00, 0x00, 0x00), False),
+    ("22-pantone-converter", "pantone", "Pantone Converter", "Colour", (0x1F, 0x3A, 0x93), True),
+    ("23-color-specs", "colorspecs", "Color Specs", "Colour", (0xD9, 0x46, 0xEF), True),
 ]
 
 HTML = """<!DOCTYPE html>
@@ -126,6 +129,7 @@ def main():
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(HTML)
         shutil.copy(os.path.join(SHARED, "lib.js"), os.path.join(d, "lib.js"))
+        shutil.copy(os.path.join(SHARED, "color.js"), os.path.join(d, "color.js"))
         shutil.copy(os.path.join(SHARED, "styles.css"), os.path.join(d, "styles.css"))
         icons = os.path.join(d, "icons")
         os.makedirs(icons, exist_ok=True)
