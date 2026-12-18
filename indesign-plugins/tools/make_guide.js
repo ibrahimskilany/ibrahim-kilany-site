@@ -471,7 +471,7 @@ function helpPage() {
     <a class="next" href="${BASE}indesign-plugins-all.zip" style="position:absolute;left:0;right:0;bottom:6mm">
       <div class="row"><span class="lbl">(Next) — Get the full set</span><span class="lk">indesign-plugins-all.zip ↓</span></div>
       <h2>Download all ${N} →</h2>
-      <div class="row" style="margin-top:5mm"><span class="lbl">© ${YEAR} Ibrahim Said Kilany</span><span class="lbl">All rights reserved</span></div>
+      <div class="row" style="margin-top:5mm"><span class="lbl">© ${YEAR} Ibrahim Said Kilany</span><span class="lbl">Free for personal &amp; commercial use · Not for resale</span></div>
     </a>
   </div>
 </section>`;

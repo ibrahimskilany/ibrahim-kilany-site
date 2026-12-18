@@ -1,0 +1,23 @@
+InDesign Plug-in Collection — Licence
+Copyright (c) 2026 Ibrahim Said Kilany
+
+These plug-ins are free.
+
+You may
+  - install and use them on as many computers as you like;
+  - use them for personal and commercial work, including client projects;
+  - read and change the source code for your own use.
+
+You may not
+  - sell them, or include them in anything you sell, changed or unchanged;
+  - re-upload or share the files elsewhere. Share the download page instead:
+    https://ibrahimskilany.github.io/ibrahim-kilany-site/#assets
+
+No warranty
+  The plug-ins are provided "as is", without warranty of any kind. Save your
+  work before running them. The author is not liable for any loss or damage
+  that comes from using them.
+
+Pantone
+  PANTONE is a trademark of Pantone LLC. No Pantone colour data is included;
+  Pantone Converter and Color Specs only read colour books you already own.

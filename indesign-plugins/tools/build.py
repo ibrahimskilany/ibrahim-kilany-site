@@ -9,6 +9,7 @@ import json
 import os
 import shutil
 import struct
+import sys
 import zipfile
 import zlib
 
@@ -146,13 +147,22 @@ def main():
                     z.write(full, os.path.relpath(full, d).replace(os.sep, "/"))
         print("built", folder, "->", os.path.relpath(ccx, ROOT))
 
-    # one zip with everything, for people who want the whole set
+    pack_all()
+
+
+def pack_all():
+    """One zip with everything: the 23 .ccx files, the guide, a readme and the licence.
+    Run make_guide.js first so the zip carries the current guide."""
     allzip = os.path.join(DIST, "indesign-plugins-all.zip")
     with zipfile.ZipFile(allzip, "w", zipfile.ZIP_DEFLATED) as z:
         for folder, *_ in PLUGINS:
             z.write(os.path.join(DIST, folder[3:] + ".ccx"), folder[3:] + ".ccx")
+        z.write(os.path.join(DIST, "InDesign-Plugins-Guide.pdf"), "InDesign-Plugins-Guide.pdf")
+        z.write(os.path.join(ROOT, "tools", "README-zip.txt"), "README.txt")
+        z.write(os.path.join(ROOT, "LICENSE.txt"), "LICENSE.txt")
     print("built", os.path.relpath(allzip, ROOT))
 
 
 if __name__ == "__main__":
-    main()
+    # --zip-only repacks the bundle without rebuilding the plug-ins
+    pack_all() if "--zip-only" in sys.argv else main()

@@ -81,6 +81,7 @@ Each folder in `plugins/` has a hand-written `main.js`. Shared code is in `_shar
 ```
 python3 tools/build.py        # writes manifests, HTML, icons, copies shared files, packs ../assets/plugins/*.ccx
 node tools/make_guide.js      # regenerates ../assets/plugins/InDesign-Plugins-Guide.pdf (needs Playwright + Chromium)
+python3 tools/build.py --zip-only   # repacks indesign-plugins-all.zip with the new guide
 ```
 
 ## Notes
@@ -89,3 +90,7 @@ node tools/make_guide.js      # regenerates ../assets/plugins/InDesign-Plugins-G
   warning on install. To distribute them publicly, submit them through the Adobe
   Developer Distribution portal.
 - Arabic-Indic page numbers and RTL composition need a Middle-Eastern build of InDesign.
+
+## Licence
+
+Free for personal and commercial work; not for resale or re-upload. See [LICENSE.txt](LICENSE.txt).
