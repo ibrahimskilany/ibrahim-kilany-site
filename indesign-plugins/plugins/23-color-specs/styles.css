@@ -1,0 +1,81 @@
+/* Shared panel styles. Uses the host theme variables so panels follow
+   InDesign's light / dark interface on macOS and Windows. */
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--uxp-host-text-color, #ddd);
+  background-color: var(--uxp-host-background-color, #323232);
+  font-size: var(--uxp-host-font-size, 12px);
+}
+#app { padding: 10px 12px 16px; }
+
+.header { margin-bottom: 8px; }
+.title { font-size: 15px; font-weight: bold; }
+.subtitle { opacity: 0.7; margin-top: 2px; }
+
+.unitbar { display: flex; flex-direction: row; align-items: center; margin-bottom: 6px; }
+.unitbar .label { margin-right: 8px; }
+.units { width: 70px; }
+
+.section {
+  border-top: 1px solid var(--uxp-host-border-color, #555);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+.section-title {
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  opacity: 0.9;
+}
+
+.field { margin-bottom: 6px; display: flex; flex-direction: column; }
+.label { font-size: 11px; opacity: 0.85; margin-bottom: 2px; }
+.unit { opacity: 0.6; }
+.input, .select, .textarea { width: 100%; }
+.textarea { min-height: 60px; }
+.inline { display: flex; flex-direction: row; align-items: center; }
+.inline .select { flex: 1 1 auto; }
+.refresh { margin-left: 4px; }
+
+.row { display: flex; flex-direction: row; }
+.row .cell { flex: 1 1 0; margin-right: 6px; }
+.row .cell:last-child { margin-right: 0; }
+
+.actions { display: flex; flex-direction: row; flex-wrap: wrap; margin-top: 4px; }
+.actions sp-button { margin: 0 6px 6px 0; }
+
+.note { font-size: 11px; opacity: 0.65; margin: 2px 0 6px; }
+
+.output {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--uxp-host-border-color, #555);
+  border-radius: 3px;
+  padding: 2px 0;
+  margin-bottom: 6px;
+}
+.output:empty { display: none; }
+.item { display: flex; flex-direction: row; align-items: center; padding: 3px 6px; font-size: 11px; }
+.item.link { cursor: pointer; }
+.item.link:hover { background-color: rgba(128, 128, 128, 0.2); }
+.item.err { color: #ff6b6b; }
+.item.warn { color: #f5b041; }
+.item.ok { color: #58d68d; }
+.chip {
+  width: 14px; height: 14px; margin-right: 6px; border-radius: 2px;
+  border: 1px solid rgba(128, 128, 128, 0.6);
+}
+
+.status {
+  margin-top: 10px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  background-color: rgba(128, 128, 128, 0.15);
+}
+.status.ok { color: #58d68d; }
+.status.err { color: #ff6b6b; }
+.status.info { opacity: 0.8; }
