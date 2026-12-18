@@ -73,6 +73,7 @@ body:not(.on-index) .back{display:block}
 .tile .lb{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;width:var(--iw);font:500 9.5px/1 var(--f);text-transform:uppercase;color:var(--faint);margin-bottom:9px;transition:color .25s}
 .tile .lb span{overflow:hidden;text-overflow:ellipsis}.tile .lb span:first-child{flex:none}
 .tile .im{position:relative}
+.tile img:not([src]){visibility:hidden}
 .tile img{max-width:var(--iw);max-height:var(--ih);width:auto;height:auto;-webkit-user-drag:none;background:#f3f3f3;transition:opacity .4s}
 .tile .cap{position:absolute;left:0;right:0;top:calc(100% + 8px);font:500 9.5px/1 var(--f);text-transform:uppercase;color:var(--mute);opacity:0;transition:opacity .25s;white-space:nowrap;text-align:center}
 .tile:hover .lb{color:#000}.tile:hover .cap{opacity:1}
@@ -650,7 +651,7 @@ tw.innerHTML=tiles.map((t,i)=>t.p.sector?`<a class="tile nda" href="#nda-${t.p.n
 <div class="im marks"><div class="ph" style="aspect-ratio:${t.im.d[0]}/${t.im.d[1]}">N°${pad(t.p.n)} — Under NDA</div>
 <div class="cap">Request access →</div></div></a>`:`<a class="tile" href="#${t.p.id}" data-i="${i}" draggable="false">
 <div class="lb"><span>N°${pad(i%UNI+1)}</span><span>${t.p.name}</span></div>
-<div class="im marks"><img src="${T+t.im.s}.webp" alt="${t.p.name}, image ${t.k+1}" draggable="false" loading="lazy" decoding="async">
+<div class="im marks"><img data-s="${T+t.im.s}" alt="${t.p.name}, image ${t.k+1}" draggable="false" decoding="async">
 <div class="cap">${pad(t.k+1,2)} / ${pad(t.p.imgs.length,2)} — ${t.im.d[0]} × ${t.im.d[1]}</div></div></a>`).join("");
 const els=[...tw.children];
 
@@ -699,14 +700,22 @@ idx.addEventListener("wheel",e=>{e.preventDefault();vx-=e.deltaX*.12;vy-=e.delta
 addEventListener("resize",()=>{size();place()});
 
 /* ---- loader with real progress ---- */
-const inView=i=>{const w=innerWidth<600?190:280,x=mod((i%COLS)*w,COLS*w)-w,y=mod(((i/COLS)|0)*w,ROWS*w)-w;return x+w>0&&x<innerWidth&&y+w>0&&y<innerHeight};
-const imgs=els.map((e,i)=>inView(i)&&e.querySelector("img")).filter(Boolean);imgs.forEach(im=>{im.loading="eager";im.fetchPriority="high"});
-let got=0;const lc=$("#lc");
-const tick=()=>{got++;lc.textContent=pad(Math.round(got/imgs.length*100))};
-imgs.forEach(im=>im.complete?tick():(im.addEventListener("load",tick,{once:true}),im.addEventListener("error",tick,{once:true})));
+const inView=(i,m=0)=>{const w=innerWidth<600?190:280,X=Math.round(innerWidth/2-COLS*w/2),Y=Math.round(innerHeight/2-ROWS*w/2),x=mod((i%COLS)*w+X,COLS*w)-w,y=mod(((i/COLS)|0)*w+Y,ROWS*w)-w;return x+w>-m&&x<innerWidth+m&&y+w>-m&&y<innerHeight+m};
+/* images: first screen now, the rest in the background (works in every browser) */
+const all=els.map((e,i)=>[i,e.querySelector("img[data-s]")]).filter(x=>x[1]);
+const first=all.filter(([i])=>inView(i)).map(x=>x[1]),near=all.filter(([i])=>!inView(i)&&inView(i,300)).map(x=>x[1]),rest=near.concat(all.filter(([i])=>!inView(i,300)).map(x=>x[1]));
+let ext=".webp";
+const put=im=>new Promise(r=>{if(im.src)return r();im.onload=im.onerror=()=>r();im.src=im.dataset.s+ext;});
+const pull=(list,n)=>{let k=0;const next=()=>k<list.length?put(list[k++]).then(next):null;for(let j=0;j<n;j++)next()};
+let got=0;const lc=$("#lc"),imgs=first;
+const tick=()=>{got++;lc.textContent=pad(Math.round(got/Math.max(1,imgs.length)*100))};
+const go=()=>{first.forEach(im=>{im.fetchPriority="high";put(im).then(tick)});};
+const wp=new Image();wp.onload=()=>{if(!wp.width)ext=".jpg";go()};wp.onerror=()=>{ext=".jpg";go()};
+wp.src="data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA";
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function begin(){
   if(begin.done)return;begin.done=true;
+  setTimeout(()=>pull(rest,4),600);
   $("#loader").classList.add("out");
   if(["","#home","#index"].includes(location.hash)){
     if(!reduce){intro=performance.now();els.forEach((e,i)=>e._d=200+Math.random()*700)}
