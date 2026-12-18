@@ -3,15 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ibrahim Said Kilany</title>
+<title>Ibrahim Said Kilany — Brand designer &amp; art director</title>
+<meta name="description" content="Portfolio of Ibrahim Said Kilany, brand designer and art director in New Cairo, Egypt. Brand identities, systems and stories for clients in Egypt, KSA and the UAE.">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ibrahim Said Kilany — Brand designer & art director">
+<meta property="og:description" content="Portfolio of Ibrahim Said Kilany, brand designer and art director in New Cairo, Egypt. Brand identities, systems and stories for clients in Egypt, KSA and the UAE.">
+<meta property="og:url" content="https://ibrahimskilany.github.io/ibrahim-kilany-site/">
+<meta property="og:image" content="https://ibrahimskilany.github.io/ibrahim-kilany-site/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Portfolio website of a brand designer and art director. Visitors drag around an endless white grid of project images, open each project's case study, browse a work list, read about the designer, fill in a project brief, read a resume and find contact details. Minimal Swiss style in black Helvetica on white with crop marks, coordinates and a floating bottom menu.">
 <style>
 /* Portfolio typeface: Helvetica Neue (Bold / Medium / Light), as used in the PDF portfolio.
-   To serve your own licensed web font files, drop them in /fonts with these names. */
-@font-face{font-family:"HN";font-weight:500;src:local("Helvetica Neue Medium"),local("HelveticaNeue-Medium"),url(fonts/HelveticaNeue-Medium.woff2) format("woff2")}
-@font-face{font-family:"HN";font-weight:300;src:local("Helvetica Neue Light"),local("HelveticaNeue-Light"),url(fonts/HelveticaNeue-Light.woff2) format("woff2")}
+   Where it isn't installed (most Windows/Android), Inter (SIL OFL, self-hosted in /fonts, Latin subset) stands in. */
+@font-face{font-family:"HN";font-weight:500;src:local("Helvetica Neue Medium"),local("HelveticaNeue-Medium")}
+@font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url(fonts/Inter-Medium.woff2) format("woff2")}
+@font-face{font-family:"HN";font-weight:300;src:local("Helvetica Neue Light"),local("HelveticaNeue-Light")}
+@font-face{font-family:"Inter";font-weight:300;font-display:swap;src:url(fonts/Inter-Light.woff2) format("woff2")}
 :root{color-scheme:light;--bg:#fff;--ink:#000;--mute:#9a9a9a;--faint:#c9c9c9;--line:#ececec;
---f:"HN","Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--g:16px}
+--f:"HN","Helvetica Neue","HelveticaNeue","Inter",Helvetica,Arial,sans-serif;--g:16px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:300 15px/1.4 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -47,10 +59,10 @@ body:not(.on-index) .tag,body:not(.on-index) .coord,body:not(.on-index) .foot{di
 body:not(.on-index) .back{display:block}
 
 /* ---------- menu ---------- */
-.dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(520px,calc(100% - 24px))}
+.dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(600px,calc(100% - 24px))}
 .menu{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,24px);background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 6px 30px rgba(0,0,0,.08);padding:0 18px;min-height:46px;width:max-content;max-width:100%;margin:0 auto;overflow-x:auto;scrollbar-width:none}
 .menu button{display:flex;align-items:center;gap:4px;font:500 12px/1 var(--f);text-transform:uppercase;letter-spacing:0;min-height:44px;white-space:nowrap}
-.menu sup{font-size:8px;color:var(--mute);font-weight:500;align-self:flex-start;margin-top:12px}
+.menu sup{flex:none;font-size:8px;color:var(--mute);font-weight:500;align-self:flex-start;margin-top:12px}
 .menu button.on:before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:#000}
 .clock{font:500 12px/1 var(--f);color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .card{position:absolute;left:0;right:0;bottom:calc(100% + 8px);background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.1);padding:16px;max-height:calc(100dvh - 120px);overflow:auto;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .3s,transform .3s}
@@ -71,7 +83,7 @@ body:not(.on-index) .back{display:block}
 #lines{position:absolute;inset:0;pointer-events:none}
 .tile{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;will-change:transform}
 .tile .lb{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;width:var(--iw);font:500 9.5px/1 var(--f);text-transform:uppercase;color:var(--faint);margin-bottom:9px;transition:color .25s}
-.tile .lb span{overflow:hidden;text-overflow:ellipsis}.tile .lb span:first-child{flex:none}
+.tile .lb span{overflow:hidden;text-overflow:ellipsis;padding-top:3px;margin-top:-3px}.tile .lb span:first-child{flex:none}
 .tile .im{position:relative}
 .tile img:not([src]){visibility:hidden}
 .tile img{max-width:var(--iw);max-height:var(--ih);width:auto;height:auto;-webkit-user-drag:none;background:#f3f3f3;transition:opacity .4s}
@@ -341,6 +353,7 @@ body.on-index #speed{right:calc(var(--g) + 62px)}
 @media(max-width:560px){.as-how{grid-template-columns:minmax(0,1fr)}.as-g{grid-template-columns:minmax(0,1fr);gap:34px}.as-note{grid-template-columns:minmax(0,1fr)}.as-note .lic{text-align:left}.menu sup{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:19;pointer-events:none;background:linear-gradient(rgba(255,255,255,.7) 0,rgba(255,255,255,.6) 35%,rgba(255,255,255,.35) 65%,rgba(255,255,255,0) 100%)}
+@media(max-width:560px){body:before{height:84px;background:linear-gradient(rgba(255,255,255,.94) 0,rgba(255,255,255,.88) 55%,rgba(255,255,255,0) 100%)}}
 .hd{mix-blend-mode:normal;color:#000;align-items:baseline}
 .tag{line-height:1.25}
 </style>
@@ -647,10 +660,10 @@ while(tiles.length<COLS*ROWS)tiles.push(tiles[tiles.length%UNI]);
 const $=s=>document.querySelector(s);
 const idx=$("#index"),tw=$("#tiles"),lines=$("#lines");
 tw.innerHTML=tiles.map((t,i)=>t.p.sector?`<a class="tile nda" href="#nda-${t.p.n}" data-i="${i}" draggable="false" aria-label="Project N°${pad(t.p.n)}, under NDA">
-<div class="lb"><span>N°${pad(i%UNI+1)}</span><span>Confidential</span></div>
-<div class="im marks"><div class="ph" style="aspect-ratio:${t.im.d[0]}/${t.im.d[1]}">N°${pad(t.p.n)} — Under NDA</div>
+<div class="lb"><span>N°${pad(t.p.n)}</span><span>Confidential</span></div>
+<div class="im marks"><div class="ph" style="aspect-ratio:${t.im.d[0]}/${t.im.d[1]}">Under NDA</div>
 <div class="cap">Request access →</div></div></a>`:`<a class="tile" href="#${t.p.id}" data-i="${i}" draggable="false">
-<div class="lb"><span>N°${pad(i%UNI+1)}</span><span>${t.p.name}</span></div>
+<div class="lb"><span>N°${pad(t.p.n)}</span><span>${t.p.name}</span></div>
 <div class="im marks"><img data-s="${T+t.im.s}" alt="${t.p.name}, image ${t.k+1}" draggable="false" decoding="async">
 <div class="cap">${pad(t.k+1,2)} / ${pad(t.p.imgs.length,2)} — ${t.im.d[0]} × ${t.im.d[1]}</div></div></a>`).join("");
 const els=[...tw.children];
@@ -768,7 +781,7 @@ function project(p){
   <figure class="fig"><div class="marks"><img src="${W}c${pg(p.cover)}.jpg" alt="${p.name} cover"></div><div class="cp"><span>Fig. 00 — Cover</span><span>${COVER[0]} × ${COVER[1]} px</span><span>${p.name}</span></div></figure>
   <div class="txt">${p.d?`<h3>(01) The project</h3><p>${p.d}</p>`:`<h3>(01) The challenge</h3><p>${p.c}</p><h3>(02) The solution</h3><p>${p.s}</p><h3>(03) The impact</h3><p>${p.i}</p>`}</div>
 </div>
-<section class="figs"><div class="row lbl rule"><span>(04) Figures</span><span>${pad(p.figs.length,2)}</span></div>
+<section class="figs"><div class="row lbl rule"><span>(${p.d?"02":"04"}) Figures</span><span>${pad(p.figs.length,2)} figures</span></div>
 <div class="fl">${p.figs.map((f,j)=>`<figure class="fig ${LAY[j%4]}"><img src="${W+pg(f)}.jpg" alt="${p.name}, figure ${j+1}" loading="lazy"><div class="cp"><span>Fig. ${pad(j+1,2)}</span><span>${FULL[0]} × ${FULL[1]} px</span><span>${p.name}</span></div></figure>`).join("")}</div></section>
 <a class="next" href="#${nx.id}"><div class="row lbl"><span>N°${pad(nx.n)} — Next project</span><span>${pad(nx.n)} / ${pad(P.length)}</span></div><div class="nx"><div><h2>${nx.name}</h2><span class="go">View project →</span></div><img src="${T}c${pg(nx.cover)}.jpg" alt="" loading="lazy"></div></a>
 <footer class="sf"><span>© 2026 Ibrahim Said Kilany</span><span>All rights reserved</span></footer>`;
