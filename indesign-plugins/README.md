@@ -64,7 +64,7 @@ Each folder in `plugins/` has a hand-written `main.js`. Shared code is in `_shar
 
 ```
 python3 tools/build.py        # writes manifests, HTML, icons, copies shared files, packs dist/*.ccx
-python3 tools/make_guide.py   # regenerates the PDF guide
+node tools/make_guide.js      # regenerates the PDF guide (needs Playwright + Chromium)
 ```
 
 ## Notes
