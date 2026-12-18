@@ -24,7 +24,7 @@ You control everything from a dashboard in your browser at **http://127.0.0.1:87
 Next time, double-click **`windows\start.bat`**. To start ReelRelay automatically in the background whenever you sign in to Windows, double-click **`windows\autostart-on.bat`** (undo with `autostart-off.bat`).
 
 ### Android (app)
-1. Copy **`ReelRelay-1.0.apk`** to the phone and tap it.
+1. Copy **`ReelRelay-1.1.apk`** to the phone and tap it.
 2. If Android asks, allow installing apps from that source (Chrome, Files or the Claude app). Then tap **Install**.
 3. Open **ReelRelay**. Allow notifications, and allow it to **run in the background** when asked. This keeps it working while the screen is off.
 
@@ -49,20 +49,21 @@ Run ReelRelay on **one device at a time**. Two copies would both read your group
 
 ## Setup (in the dashboard)
 
-The **Setup** tab walks you through four steps and shows how far you are:
+The first time you open ReelRelay it shows one step at a time, and nothing else, until it is ready:
 
-1. **Telegram keys.** Create free API keys at my.telegram.org. The page explains how.
-2. **Telegram login.** Type your phone number, then the code Telegram sends you (and your password if you use two-step verification). This works like logging in on a new phone.
-3. **Groups.** Tick the groups and channels that post the videos.
-4. **Accounts.** Add YouTube, Instagram and/or TikTok. Each one needs a free developer app, created once. The page has step-by-step instructions for each. Then press **Connect** on the account's card and sign in.
+1. **Connect Telegram.** Type your phone number. Telegram sends two codes to your Telegram app (in the chat named "Telegram"); type each one when asked, and your Telegram password if you have one. ReelRelay gets your Telegram API keys from my.telegram.org by itself with the first code. If that ever fails, you can still type the keys yourself under "I already have an api_id and api_hash".
+2. **Pick your groups.** Tick the groups and channels that post the videos. The ones with the most videos are at the top.
+3. **Where videos go.** Tap YouTube, Instagram or TikTok, follow the few steps shown, then sign in. Each platform asks for a free developer app once; that is their rule, not ReelRelay's.
 
-You can also set your **hashtags** there, and choose whether to remove links and @usernames from the Telegram text.
+After that the home screen shows what is up next, what was posted, and your accounts. Everything else (more accounts, captions and hashtags, other groups, posting a video by hand, the activity log) is under **Settings** at the bottom.
+
+New accounts post a video as soon as it arrives. To post on a schedule instead, open "Options" when adding the account, or "Change when it posts" on its card later.
 
 Each account has its own schedule:
 
 | Option | Meaning |
 |---|---|
-| Right away | post as soon as the video arrives |
+| As soon as it arrives | the default |
 | At set times each day | e.g. 09:00, 14:00, 20:00, one video per time |
 | Spaced out | at least N hours between posts |
 | Max posts per day | optional cap for any of the above |

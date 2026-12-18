@@ -27,7 +27,8 @@ class SetupError(Exception):
 class Wizard:
     def __init__(self, relay: Relay):
         self.relay = relay
-        self.tg_stage = "phone"          # phone -> code -> password
+        self.tg_stage = "phone"          # phone -> (web_code) -> code -> password
+        self._web = None                 # my.telegram.org login, while getting the keys
         self.tg_phone = ""
         self.tg_hash = ""
         self.tg_hint = ""
@@ -66,8 +67,7 @@ class Wizard:
 
     # ---- overall progress ------------------------------------------------------
     def steps(self) -> dict[str, bool]:
-        connected = [a for a in self.cfg.accounts if self.relay.tokens.load(a.name)
-                     or a.options.get("access_token")]
+        connected = [a for a in self.cfg.accounts if a.enabled and self.connected(a.name)]
         return {
             "keys": self.cfg.telegram_ready,
             "login": bool(self.relay.telegram_authorized),
@@ -112,8 +112,21 @@ class Wizard:
 
     def send_code(self, phone: str) -> None:
         phone = re.sub(r"[^\d+]", "", phone)
+        if phone.startswith("00"):
+            phone = "+" + phone[2:]
         if not re.fullmatch(r"\+\d{7,15}", phone):
             raise SetupError("Type the number with the country code, like +20 100 123 4567.")
+        if not self.cfg.telegram_ready:
+            # No keys yet: get them from my.telegram.org first (Telegram sends a code for that).
+            from .mytelegram import MyTelegram, MyTelegramError
+            self._web = MyTelegram()
+            try:
+                self._web.send_code(phone)
+            except MyTelegramError as e:
+                self._web = None
+                raise SetupError(str(e)) from None
+            self.tg_phone, self.tg_stage = phone, "web_code"
+            return
 
         async def go():
             client = await self._client()
@@ -124,6 +137,23 @@ class Wizard:
         except Exception as e:
             raise SetupError(f"Telegram didn't accept that: {e}") from None
         self.tg_phone, self.tg_stage = phone, "code"
+
+    def web_code(self, code: str, timezone: str = "") -> None:
+        """First code: log in to my.telegram.org, take the keys, then ask Telegram for the login code."""
+        from .mytelegram import MyTelegramError
+        if self._web is None:
+            self.restart_login()
+            raise SetupError("That took too long. Type your number again.")
+        try:
+            self._web.login(self.tg_phone, code)
+            api_id, api_hash = self._web.keys()
+        except MyTelegramError as e:
+            raise SetupError(str(e)) from None
+        self._web = None
+        phone = self.tg_phone
+        self.save_telegram_keys(str(api_id), api_hash, timezone)
+        log.info("Got Telegram API keys from my.telegram.org")
+        self.send_code(phone)
 
     def sign_in_code(self, code: str) -> None:
         from telethon.errors import SessionPasswordNeededError
@@ -158,7 +188,7 @@ class Wizard:
         self._logged_in()
 
     def restart_login(self) -> None:
-        self.tg_stage, self.tg_phone, self.tg_hash = "phone", "", ""
+        self.tg_stage, self.tg_phone, self.tg_hash, self._web = "phone", "", "", None
 
     def _logged_in(self) -> None:
         async def close():
@@ -175,18 +205,33 @@ class Wizard:
         log.info("Logged in to Telegram from the dashboard")
 
     def dialogs(self) -> list[dict]:
-        """Your groups and channels, newest first: [{id, name, kind}] (cached for a minute)."""
-        if time.monotonic() - self._dialogs[0] < 60 and self._dialogs[1]:
+        """Your groups and channels, the ones with the most videos first:
+        [{id, name, kind, videos}] (cached for a few minutes)."""
+        if time.monotonic() - self._dialogs[0] < 300 and self._dialogs[1]:
             return self._dialogs[1]
+        import asyncio
+
         from telethon import utils
+        from telethon.tl.types import InputMessagesFilterVideo
 
         async def collect(client) -> list[dict]:
-            out = []
+            found = []
             async for d in client.iter_dialogs(limit=300):
-                if d.is_user:
-                    continue
-                kind = "Channel" if d.is_channel and not d.is_group else "Group"
-                out.append({"id": utils.get_peer_id(d.entity), "name": d.name or "(no name)", "kind": kind})
+                if not d.is_user:
+                    found.append(d)
+            gate = asyncio.Semaphore(4)
+
+            async def videos(d) -> int:
+                async with gate:
+                    try:
+                        return (await client.get_messages(d.entity, limit=0, filter=InputMessagesFilterVideo)).total
+                    except Exception:
+                        return 0
+            counts = await asyncio.gather(*(videos(d) for d in found[:60]))
+            out = [{"id": utils.get_peer_id(d.entity), "name": d.name or "(no name)",
+                    "kind": "Channel" if d.is_channel and not d.is_group else "Group",
+                    "videos": counts[i] if i < len(counts) else 0} for i, d in enumerate(found)]
+            out.sort(key=lambda x: -x["videos"])  # stable: newest first among equals
             return out
 
         async def go():
@@ -202,7 +247,7 @@ class Wizard:
             finally:
                 await client.disconnect()
         try:
-            found = self.relay.run_async(go(), 60)
+            found = self.relay.run_async(go(), 120)
         except Exception as e:
             log.warning("Could not list Telegram chats: %s", e)
             return self._dialogs[1]

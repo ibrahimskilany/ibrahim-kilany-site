@@ -32,7 +32,7 @@ MAX_UPLOAD = 1024 * 1024 * 1024  # 1 GB
 
 PLATFORM = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok"}
 # dashboard action -> where its message shows ("" = on the account's own card)
-SETUP_ACTIONS = {"tg_keys": "telegram", "tg_forget": "telegram", "tg_phone": "telegram", "tg_code": "telegram",
+SETUP_ACTIONS = {"tg_keys": "telegram", "tg_webcode": "telegram", "tg_forget": "telegram", "tg_phone": "telegram", "tg_code": "telegram",
                  "tg_password": "telegram", "tg_restart": "telegram", "tg_chats": "groups",
                  "acc_add": "accounts", "acc_remove": "accounts", "acc_schedule": "", "tt_finish": "",
                  "ig_token": "", "ig_pick": "", "captions": "captions"}
@@ -73,8 +73,12 @@ T_ACCOUNTS = _svg('<circle cx="7.2" cy="7.2" r="3.6"/><circle cx="16.8" cy="7.2"
                   '<circle cx="7.2" cy="16.8" r="3.6"/><circle cx="16.8" cy="16.8" r="3.6"/>', 26, fill=True)
 T_SETUP = _svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8'
                'M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/>', 26)
-T_ADD = _svg('<path d="M6.5 4.6v14.8c0 .8.9 1.3 1.6.8l11.6-7.4c.6-.4.6-1.3 0-1.6L8.1 3.8c-.7-.5-1.6 0-1.6.8z"/>',
-             26, fill=True)
+
+TABBAR = f"""<nav class="tabbar" aria-label="Sections">
+ <a href="#home" data-target="home" class="on">{T_HOME}Home</a>
+ <a href="#accounts" data-target="accounts">{T_ACCOUNTS}Accounts</a>
+ <a href="#settings" data-target="settings">{T_SETUP}Settings</a>
+</nav>"""
 
 CSS = """
 :root{--dim:rgba(255,255,255,.62);--faint:rgba(255,255,255,.38);--r:34px;--pad:22px}
@@ -151,10 +155,22 @@ form{display:inline;margin:0}
 .field:focus{outline:2px solid rgba(255,255,255,.5);outline-offset:1px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #vname{font-size:14px;color:rgba(255,255,255,.8);overflow-wrap:anywhere}
-details.log{margin:14px var(--pad) 0;border-radius:24px;background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-details.log summary{cursor:pointer;padding:16px 18px;font-weight:600;list-style:none;display:flex;justify-content:space-between}
-details.log summary::-webkit-details-marker{display:none}
-details.log pre{margin:0;padding:0 18px 18px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:rgba(255,255,255,.7);white-space:pre-wrap;max-height:340px;overflow:auto}
+.logpre{margin:0 0 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:rgba(255,255,255,.75);white-space:pre-wrap;max-height:340px;overflow:auto}
+.steps{display:flex;gap:6px;padding:14px var(--pad) 0}
+.steps span{height:5px;flex:1;max-width:80px;border-radius:9px;background:rgba(255,255,255,.18)}
+.steps span.on{background:#fff}
+.panel.big{padding:26px 24px 28px;max-width:720px}
+.panel.big>.sub{font-size:19px;margin:0 0 4px}
+.panel.big .field{font-size:18px}
+.picker{margin-top:14px}
+.pf-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pf{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;padding:26px 8px;text-align:center;font-weight:700;font-size:16px;cursor:pointer;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);transition:transform .15s,box-shadow .15s}
+.pf .art{filter:blur(14px) saturate(1.2) brightness(.8)}
+.pf:active{transform:scale(.96)}
+.pf-form{display:none;margin-top:6px}
+#pf-youtube:checked~.pf-btns [for=pf-youtube],#pf-instagram:checked~.pf-btns [for=pf-instagram],#pf-tiktok:checked~.pf-btns [for=pf-tiktok]{box-shadow:inset 0 0 0 3px #fff}
+#pf-youtube:checked~[data-pf=youtube],#pf-instagram:checked~[data-pf=instagram],#pf-tiktok:checked~[data-pf=tiktok]{display:block}
 .foot{color:var(--faint);font-size:13px;padding:18px var(--pad) 0}
 .card.acc{aspect-ratio:auto;min-height:410px}
 .card.acc .content{position:relative;inset:auto;min-height:410px;padding-top:64px}
@@ -205,7 +221,7 @@ async function refresh(){
   if(busy||document.hidden) return;
   if(document.activeElement&&document.activeElement.matches('textarea,input,select')) return;
   const dirty=[...live.querySelectorAll('input,textarea,select')].some(el=>el.type!=='hidden'&&(
-    el.type==='file'?el.files.length:el.type==='checkbox'?el.checked!==el.defaultChecked:
+    el.type==='file'?el.files.length:(el.type==='checkbox'||el.type==='radio')?el.checked!==el.defaultChecked:
     el.tagName==='SELECT'?el.selectedIndex!==Math.max(0,[...el.options].findIndex(o=>o.defaultSelected)):
     el.value!==el.defaultValue));
   if(dirty) return;                                           // don't wipe what someone is typing
@@ -240,14 +256,13 @@ document.addEventListener('change',e=>{
     const s=360/Math.max(v.videoWidth,v.videoHeight,1), c=document.createElement('canvas');
     c.width=Math.round(v.videoWidth*s); c.height=Math.round(v.videoHeight*s);
     c.getContext('2d').drawImage(v,0,0,c.width,c.height); c.toBlob(b=>{thumbBlob=b},'image/jpeg',.82);
-    const art=$('#addpanel .art'); art.replaceChildren(v); v.play().catch(()=>{});
   },{once:true});
 });
 function fillTz(){try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;
   document.querySelectorAll('input[name=tz]').forEach(i=>i.value=z)}catch(e){}}
 fillTz();
-const tabs=[...document.querySelectorAll('nav.tabbar a')];
 function onScroll(){
+  const tabs=[...document.querySelectorAll('nav.tabbar a')]; if(!tabs.length) return;
   let cur=tabs[0].dataset.target;
   for(const t of tabs){const s=document.getElementById(t.dataset.target); if(s&&s.getBoundingClientRect().top<innerHeight*.42) cur=t.dataset.target}
   if(innerHeight+scrollY>=document.body.scrollHeight-4) cur=tabs[tabs.length-1].dataset.target;
@@ -331,9 +346,9 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
 
     def schedule_fields(a=None) -> str:
         sc = a.schedule if a else None
-        mode = sc.mode if sc else "slots"
+        mode = sc.mode if sc else "immediate"
         opts = "".join(f'<option value="{v}"{" selected" if v == mode else ""}>{t}</option>' for v, t in
-                       [("immediate", "Right away"), ("slots", "At set times each day"),
+                       [("immediate", "As soon as it arrives"), ("slots", "At set times each day"),
                         ("interval", "Spaced out (every few hours)")])
         times = ", ".join(sc.times) if sc and sc.times else "09:00, 14:00, 20:00"
         hours = f"{sc.minutes / 60:g}" if sc and sc.minutes else "3"
@@ -350,172 +365,183 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
             return ""
         return f'<div class="{"ok" if msg[0] else "err"} note">{esc(msg[1])}</div>'
 
-    def account_card(a, c: dict) -> str:
+    def how(items: list[str]) -> str:
+        return '<ol class="how">' + "".join(f"<li>{i}</li>" for i in items) + "</ol>"
+
+    def sched_text(a) -> str:
         sc = a.schedule
-        sched = {"immediate": "Posts right away", "slots": "At " + ", ".join(sc.times),
-                 "interval": f"Every {sc.minutes / 60:g} hours" if sc.minutes >= 60 else f"Every {sc.minutes} min"}[sc.mode]
-        if sc.max_per_day:
-            sched += f" · max {sc.max_per_day}/day"
+        text = {"immediate": "Posts as soon as a video arrives", "slots": "Posts at " + ", ".join(sc.times),
+                "interval": f"Every {sc.minutes / 60:g} hours" if sc.minutes >= 60 else f"Every {sc.minutes} min"}[sc.mode]
+        return text + (f" · max {sc.max_per_day}/day" if sc.max_per_day else "")
+
+    def is_connected(a) -> bool:
         try:
-            connected = wizard.connected(a.name)
+            return wizard.connected(a.name)
         except Exception:
-            connected = False
-        stats = (f'{c.get("done", 0)} posted · {c.get("pending", 0) + c.get("posting", 0)} queued'
-                 + (f' · {c["failed"]} failed' if c.get("failed") else ""))
-        tag = ("Turned off in config" if not a.enabled else stats if connected else "Not connected yet")
-        acts = []
-        extra = ""
-        if connected:
-            acts.append(button("check", "Test login", I_CHECK, "small", account=a.name))
-        elif a.platform == "youtube":
-            acts.append(f'<a class="pill small solid" href="/connect/youtube?account={urllib.parse.quote(a.name)}">'
-                        f'{I_PLAY}Connect</a>')
-            extra = '<p class="hint">Opens Google sign-in. Do this on the device running ReelRelay.</p>'
-        elif a.platform == "tiktok":
-            acts.append(f'<a class="pill small solid" target="_blank" rel="noopener" '
-                        f'href="/connect/tiktok?account={urllib.parse.quote(a.name)}">{I_PLAY}Connect</a>')
+            return False
+
+    def connect_ui(a) -> tuple[list[str], str]:
+        """The buttons and form that sign an account in."""
+        q = urllib.parse.quote(a.name)
+        if a.platform == "youtube":
+            return ([f'<a class="pill solid" href="/connect/youtube?account={q}">{I_PLAY}Sign in with Google</a>'],
+                    '<p class="hint">Pick your channel, then allow access. You come back here by yourself.</p>')
+        if a.platform == "tiktok":
+            extra = ""
             if a.name in wizard.tiktok_states:
-                extra = form("tt_finish", '<label class="lab">After approving, copy the address of the page '
-                             'TikTok opened and paste it here<textarea class="field" name="pasted" rows="2" '
+                extra = form("tt_finish", '<label class="lab">TikTok opened your redirect page. Copy that page\'s '
+                             'address and paste it here<textarea class="field" name="pasted" rows="2" '
                              'placeholder="https://…?code=…"></textarea></label>', "Finish", I_CHECK,
-                             "small solid", account=a.name)
-        elif a.platform == "instagram":
-            choices = wizard.ig_choices.get(a.name)
-            if choices:
-                extra = '<p class="hint">Which Instagram account should this post to?</p><div class="actions">' + "".join(
-                    button("ig_pick", f"@{ch['username']}", "", "small", account=a.name, ig=ch["id"],
-                           username=ch["username"] or "") for ch in choices) + "</div>"
-            else:
-                extra = form("ig_token", '<label class="lab">Paste an access token from Graph API Explorer'
-                             '<textarea class="field" name="token" rows="2"></textarea></label>',
-                             "Connect", I_CHECK, "small solid", account=a.name)
+                             "solid", account=a.name)
+            return ([f'<a class="pill solid" target="_blank" rel="noopener" href="/connect/tiktok?account={q}">'
+                     f'{I_PLAY}Sign in with TikTok</a>'], extra)
+        choices = wizard.ig_choices.get(a.name)
+        if choices:
+            return ([], '<p class="hint">Which Instagram account should this post to?</p><div class="actions">' + "".join(
+                button("ig_pick", f"@{ch['username']}", "", "small", account=a.name, ig=ch["id"],
+                       username=ch["username"] or "") for ch in choices) + "</div>")
+        return ([], form("ig_token", '<label class="lab">Paste a new access token from Graph API Explorer'
+                         '<textarea class="field" name="token" rows="2"></textarea></label>',
+                         "Connect", I_CHECK, "solid", account=a.name))
+
+    def account_card(a, c: dict) -> str:
+        connected = is_connected(a)
+        stats = (f'{c.get("done", 0)} posted · {c.get("pending", 0) + c.get("posting", 0)} waiting'
+                 + (f' · {c["failed"]} failed' if c.get("failed") else ""))
+        tag = "Turned off in config" if not a.enabled else stats if connected else "Not signed in"
+        acts, extra = ([button("check", "Test", I_CHECK, "small", account=a.name)], "") if connected else connect_ui(a)
         if a.source == "app":
-            extra += (f'<details class="more"><summary>Change schedule</summary>'
-                      f'{form("acc_schedule", schedule_fields(a), "Save schedule", "", "small", account=a.name)}'
+            extra += (f'<details class="more"><summary>Change when it posts</summary>'
+                      f'{form("acc_schedule", schedule_fields(a), "Save", "", "small", account=a.name)}'
                       f'</details>')
             acts.append(button("acc_remove", "Remove", "", "small dark", account=a.name))
         return (f'<article class="card acc g-{a.platform}"><div class="art"></div>'
                 f'<span class="chip tag">{esc(tag)}</span><div class="content">'
                 f'<h3>{esc(PLATFORM[a.platform])}</h3>'
                 f'{"" if a.name == PLATFORM[a.platform] else "<p class=sub>" + esc(a.name) + "</p>"}'
-                f'<p class="meta">{I_CLOCK}{esc(sched)}</p>{note_html(a.name)}{extra}'
+                f'<p class="meta">{I_CLOCK}{esc(sched_text(a))}</p>{note_html(a.name)}{extra}'
                 f'<div class="actions">{"".join(acts)}</div></div></article>')
 
-    def step_chip(done: bool, text: str) -> str:
-        return f'<span class="chip{" live" if done else ""}">{"✓ " if done else ""}{esc(text)}</span>'
+    def options(inner: str) -> str:
+        return f'<details class="more"><summary>Options (you can skip this)</summary><div class="stack">{inner}</div></details>'
 
-    def setup_section() -> str:
-        st = wizard.steps()
-        tg = relay.cfg.telegram
-        done_count = sum(st.values())
-        progress = ('<div class="chips" style="padding:0 var(--pad)">'
-                    + step_chip(st["keys"], "Telegram keys") + step_chip(st["login"], "Telegram login")
-                    + step_chip(st["groups"], "Groups") + step_chip(st["accounts"], "Accounts") + "</div>")
-        panels = []
-
-        # Telegram
-        if not st["keys"]:
-            tg_body = ('<ol class="how"><li>Open <b>my.telegram.org</b> and log in with your phone number.</li>'
-                       '<li>Tap <b>API development tools</b>.</li>'
-                       '<li>Fill in any App title and Short name (e.g. ReelRelay), pick <b>Desktop</b>, '
-                       'and press <b>Create application</b>.</li>'
-                       '<li>Copy <b>App api_id</b> and <b>App api_hash</b> into the boxes below.</li></ol>'
-                       f'<div class="row"><a class="pill small" href="https://my.telegram.org/apps" target="_blank" '
-                       f'rel="noopener">Open my.telegram.org{I_LINK}</a></div>'
-                       + form("tg_keys", '<input type="hidden" name="tz" value="">'
-                              '<div class="grid">' + field("api_id", "App api_id", ph="1234567",
-                                                           extra='inputmode="numeric" autocomplete="off"')
-                              + field("api_hash", "App api_hash", ph="32 letters and numbers",
-                                      extra='autocomplete="off"') + "</div>", "Save keys", I_CHECK))
-            tg_sub = "Lets ReelRelay read your groups as you."
-        elif not st["login"]:
-            if relay.telegram_authorized is None and "problem" in relay.telegram_status:
-                tg_body = (f'<p class="hint">Can\'t reach Telegram right now ({esc(relay.telegram_status)}). '
-                           'Check the internet connection; it keeps retrying by itself.</p>'
-                           + button("tg_forget", "Change API keys", "", "small dark"))
-            elif relay.telegram_authorized is None:
-                tg_body = '<p class="hint">Connecting to Telegram… this takes a few seconds.</p>'
-            elif wizard.tg_stage == "code":
-                tg_body = (f'<p class="hint">Telegram sent a login code to your Telegram app on '
-                           f'{esc(wizard.tg_phone)} (check the chat named "Telegram").</p>'
-                           + form("tg_code", field("code", "Login code", ph="12345",
-                                                   extra='inputmode="numeric" autocomplete="one-time-code"'),
-                                  "Log in", I_CHECK)
-                           + button("tg_restart", "Use another number", "", "small dark"))
-            elif wizard.tg_stage == "password":
-                hint = f" (hint: {esc(wizard.tg_hint)})" if wizard.tg_hint else ""
-                tg_body = (f'<p class="hint">Your account has two-step verification{hint}.</p>'
-                           + form("tg_password", field("password", "Telegram password", kind="password"),
-                                  "Log in", I_CHECK))
-            else:
-                tg_body = (form("tg_phone", field("phone", "Your phone number, with country code",
-                                                  ph="+20 100 123 4567", kind="tel",
-                                                  extra='autocomplete="tel"'), "Send code", I_PLAY)
-                           + button("tg_forget", "Change API keys", "", "small dark"))
-            tg_sub = "Log in once, like on a new phone."
-        else:
-            tg_body = f'<div class="chips">{step_chip(True, "Logged in")}<span class="chip">{esc(relay.telegram_status)}</span></div>'
-            tg_sub = "Connected."
-        panels.append(f'<div class="panel g-sea"><div class="art"></div><h3>Telegram</h3>'
-                      f'<p class="sub">{tg_sub}</p>{note_html("telegram")}{tg_body}</div>')
-
-        # Groups
-        if st["login"]:
-            chosen = {int(c) for c in tg.chats if str(c).lstrip("-").isdigit()}
-            dialogs = wizard.dialogs()
-            picks = "".join(
-                f'<label class="pick"><input type="checkbox" name="chat" value="{d["id"]}"'
-                f'{" checked" if d["id"] in chosen else ""}><span>{esc(d["name"])}'
-                f'<small>{esc(d["kind"])}</small></span></label>' for d in dialogs)
-            if not picks:
-                picks = '<p class="hint">No groups or channels found on this Telegram account yet.</p>'
-            panels.append(
-                '<div class="panel g-dusk"><div class="art"></div><h3>Your groups</h3>'
-                '<p class="sub">Tick the ones that post the videos. New videos there get reposted.</p>'
-                + note_html("groups")
-                + form("tg_chats", f'<div class="picks">{picks}</div>', "Save groups", I_CHECK))
-
-        # Accounts
-        def how(items: list[str]) -> str:
-            return '<ol class="how">' + "".join(f"<li>{i}</li>" for i in items) + "</ol>"
+    def platform_picker() -> str:
+        """Three big buttons; only the chosen platform's short form shows."""
         yt = form("acc_add", how([
-            'Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> and create a project (any name).',
-            'Search <b>YouTube Data API v3</b> and press <b>Enable</b>.',
-            'Open <b>Google Auth Platform</b> (OAuth consent screen): choose <b>External</b>, fill the app name and your email, and add your Google account under <b>Test users</b> (Audience).',
-            '<b>Clients → Create client → Desktop app → Create</b>, then <b>Download JSON</b>.',
-            'Choose that file here, add the account, then press <b>Connect</b> on its card.'])
-            + '<div class="grid">' + field("name", "Name for this account", "YouTube")
-            + '<label class="lab">Client file (client_secret….json)<input class="field" type="file" name="client_secret" accept=".json,application/json"></label>'
-            + '<label class="lab">Who can see the videos<select class="field" name="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></label></div>'
-            + schedule_fields(), "Add YouTube", I_PLUS, multipart=True, platform="youtube")
+            'Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a>, make a project, then search <b>YouTube Data API v3</b> and press <b>Enable</b>.',
+            'Open <b>Google Auth Platform</b>, press <b>Get started</b>, pick <b>External</b>, and add your own Gmail under <b>Audience → Test users</b>.',
+            'Go to <b>Clients → Create client → Desktop app</b>, then <b>Download JSON</b>.',
+            'Choose that file below.'])
+            + '<label class="lab">The file you downloaded<input class="field" type="file" name="client_secret" accept=".json,application/json"></label>'
+            + options('<div class="grid">' + field("name", "Name", "YouTube")
+                      + '<label class="lab">Who can see the videos<select class="field" name="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></label></div>'
+                      + schedule_fields()),
+            "Next", I_PLAY, multipart=True, platform="youtube")
         ig = form("acc_add", how([
-            'In the Instagram app: <b>Settings → Account type</b> → switch to a <b>Professional</b> account, and link it to a <b>Facebook Page</b>.',
-            'Open <a href="https://developers.facebook.com/apps/creation/" target="_blank" rel="noopener">Meta for Developers</a> and create an app (type <b>Business</b>). Add the <b>Instagram</b> product with Facebook Login.',
-            '<b>App settings → Basic</b>: copy the <b>App ID</b> and <b>App secret</b> below.',
-            'Open <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Graph API Explorer</a>, pick your app, add the permissions <b>instagram_basic, instagram_content_publish, pages_show_list, pages_read_engagement, business_management</b>, press <b>Generate Access Token</b> and paste it below.'])
-            + '<div class="grid">' + field("name", "Name for this account", "Instagram")
-            + field("app_id", "App ID", extra='autocomplete="off"') + field("app_secret", "App secret", kind="password", extra='autocomplete="off"')
-            + '<label class="lab">Access token<textarea class="field" name="token" rows="2"></textarea></label></div>'
-            + schedule_fields(), "Add Instagram", I_PLUS, platform="instagram")
+            'In the Instagram app: <b>Settings → Account type</b> → switch to <b>Professional</b>, and link a <b>Facebook Page</b>.',
+            'On <a href="https://developers.facebook.com/apps/creation/" target="_blank" rel="noopener">Meta for Developers</a>, create a <b>Business</b> app with the <b>Instagram</b> product. Copy its <b>App ID</b> and <b>App secret</b> (App settings → Basic).',
+            'In <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Graph API Explorer</a>, pick your app, tick <b>instagram_basic, instagram_content_publish, pages_show_list, pages_read_engagement, business_management</b>, and press <b>Generate Access Token</b>.'])
+            + '<div class="grid">' + field("app_id", "App ID", extra='autocomplete="off"')
+            + field("app_secret", "App secret", kind="password", extra='autocomplete="off"') + "</div>"
+            + '<label class="lab" style="margin-top:12px">Access token<textarea class="field" name="token" rows="2"></textarea></label>'
+            + options(field("name", "Name", "Instagram") + schedule_fields()),
+            "Connect", I_CHECK, platform="instagram")
         tt = form("acc_add", how([
-            'Open <a href="https://developers.tiktok.com/apps/" target="_blank" rel="noopener">TikTok for Developers</a> and create an app.',
-            'Add the products <b>Login Kit</b> and <b>Content Posting API</b> (turn on <b>Direct Post</b>), with the scopes <b>user.info.basic</b> and <b>video.publish</b>.',
-            'In Login Kit, add a <b>Redirect URI</b>: any https page you own (for example your website). After you approve, TikTok opens that page and you paste its address here.',
-            'Copy the <b>Client key</b> and <b>Client secret</b> below, with the same redirect URI.',
-            'Until TikTok reviews your app, every post is private. Submit it for review from the developer site to post publicly.'])
-            + '<div class="grid">' + field("name", "Name for this account", "TikTok")
-            + field("client_key", "Client key", extra='autocomplete="off"') + field("client_secret", "Client secret", kind="password", extra='autocomplete="off"')
+            'On <a href="https://developers.tiktok.com/apps/" target="_blank" rel="noopener">TikTok for Developers</a>, create an app and add <b>Login Kit</b> and <b>Content Posting API</b> (with Direct Post).',
+            'In Login Kit, add a <b>Redirect URI</b>: any https page you own, like your website.',
+            'Copy the <b>Client key</b> and <b>Client secret</b> below. Note: posts stay private until TikTok reviews your app.'])
+            + '<div class="grid">' + field("client_key", "Client key", extra='autocomplete="off"')
+            + field("client_secret", "Client secret", kind="password", extra='autocomplete="off"')
             + field("redirect_uri", "Redirect URI", ph="https://yourwebsite.com/") + "</div>"
-            + schedule_fields(), "Add TikTok", I_PLUS, platform="tiktok")
-        panels.append(
-            '<div class="panel g-grass"><div class="art"></div><h3>Add an account</h3>'
-            '<p class="sub">Each platform needs a free developer app once. Follow the steps for each one.</p>'
-            + note_html("accounts")
-            + f'<details class="more"><summary>YouTube Shorts</summary>{yt}</details>'
-            + f'<details class="more"><summary>Instagram Reels</summary>{ig}</details>'
-            + f'<details class="more"><summary>TikTok</summary>{tt}</details></div>')
+            + options(field("name", "Name", "TikTok") + schedule_fields()),
+            "Next", I_PLAY, platform="tiktok")
+        radios = "".join(f'<input class="vh" type="radio" name="pf" id="pf-{p}" value="{p}">' for p in PLATFORM)
+        btns = "".join(f'<label class="pf g-{p}" for="pf-{p}"><span class="art"></span>{t}</label>'
+                       for p, t in PLATFORM.items())
+        forms = "".join(f'<div class="pf-form" data-pf="{p}">{f}</div>'
+                        for p, f in (("youtube", yt), ("instagram", ig), ("tiktok", tt)))
+        return f'<div class="picker">{radios}<div class="pf-btns">{btns}</div>{forms}</div>'
 
-        # Captions
+    def group_picker() -> str:
+        chosen = {int(c) for c in relay.cfg.telegram.chats if str(c).lstrip("-").isdigit()}
+        picks = "".join(
+            f'<label class="pick"><input type="checkbox" name="chat" value="{d["id"]}"'
+            f'{" checked" if d["id"] in chosen else ""}><span>{esc(d["name"])}'
+            f'<small>{esc(d["kind"])}{" · " + format(d["videos"], ",") + " videos" if d.get("videos") else ""}'
+            f'</small></span></label>' for d in wizard.dialogs())
+        if not picks:
+            picks = '<p class="hint">No groups or channels found on this Telegram account yet.</p>'
+        return note_html("groups") + form("tg_chats", f'<div class="picks">{picks}</div>', "Save", I_CHECK)
+
+    def telegram_step() -> str:
+        stage = wizard.tg_stage
+        code_extra = 'inputmode="text" autocomplete="one-time-code" autocapitalize="off" spellcheck="false"'
+        if stage == "web_code":
+            return ('<p class="hint">Open your Telegram app: the chat named <b>Telegram</b> has a code for '
+                    f'{esc(wizard.tg_phone)}. Type it here. (There is one more code after this.)</p>'
+                    + form("tg_webcode", '<input type="hidden" name="tz" value="">'
+                           + field("code", "Code", ph="for example aBcD3fGh1jK", extra=code_extra),
+                           "Next", I_PLAY)
+                    + '<div class="actions">' + button("tg_restart", "Wrong number", "", "small dark") + "</div>")
+        if stage == "code":
+            return ('<p class="hint">Telegram sent one more code to the chat named <b>Telegram</b> '
+                    f'for {esc(wizard.tg_phone)}.</p>'
+                    + form("tg_code", field("code", "Code", ph="12345",
+                                            extra='inputmode="numeric" autocomplete="one-time-code"'),
+                           "Log in", I_CHECK)
+                    + '<div class="actions">' + button("tg_restart", "Wrong number", "", "small dark") + "</div>")
+        if stage == "password":
+            hint = f" (hint: {esc(wizard.tg_hint)})" if wizard.tg_hint else ""
+            return (f'<p class="hint">Your account has a Telegram password{hint}.</p>'
+                    + form("tg_password", field("password", "Telegram password", kind="password"),
+                           "Log in", I_CHECK))
+        if relay.cfg.telegram_ready and relay.telegram_authorized is None:
+            if "problem" in relay.telegram_status:
+                return (f'<p class="hint">Can\'t reach Telegram right now ({esc(relay.telegram_status)}). '
+                        'Check the internet connection; it keeps trying by itself.</p>'
+                        + '<div class="actions">' + button("tg_forget", "Start over", "", "small dark") + "</div>")
+            return '<p class="hint">Connecting to Telegram… one moment.</p>'
+        manual = "" if relay.cfg.telegram_ready else (
+            '<details class="more"><summary>I already have an api_id and api_hash</summary>'
+            + form("tg_keys", '<input type="hidden" name="tz" value="">'
+                   '<div class="grid">' + field("api_id", "api_id", ph="1234567",
+                                                extra='inputmode="numeric" autocomplete="off"')
+                   + field("api_hash", "api_hash", ph="32 letters and numbers", extra='autocomplete="off"')
+                   + "</div>", "Save", I_CHECK) + "</details>")
+        return ('<p class="hint">The number of the Telegram account that is in the groups.</p>'
+                + form("tg_phone", field("phone", "Phone number", wizard.tg_phone, ph="+20 100 123 4567",
+                                         kind="tel", extra='autocomplete="tel"'), "Send me a code", I_PLAY)
+                + manual)
+
+    def setup_flow() -> str:
+        """Before everything works: one step on screen at a time, nothing else."""
+        st = wizard.steps()
+        pending = [a for a in relay.cfg.accounts if a.enabled and not is_connected(a)]
+        if not (st["keys"] and st["login"]):
+            n, title, sub, body, key, mood = (1, "Connect Telegram", "So ReelRelay can see new videos in your groups.",
+                                              telegram_step(), "telegram", "g-sea")
+        elif not st["groups"]:
+            n, title, sub, body, key, mood = (2, "Pick your groups", "Tick the groups that post the videos. The ones with the most videos are first.",
+                                              group_picker(), "", "g-dusk")
+        elif pending:
+            a = pending[0]
+            acts, extra = connect_ui(a)
+            remove = button("acc_remove", "Start over", "", "small dark", account=a.name) if a.source == "app" else ""
+            n, title, sub, body, key, mood = (
+                3, f"Sign in to {PLATFORM[a.platform]}", "Last step.",
+                note_html(a.name) + extra + f'<div class="actions">{"".join(acts)}{remove}</div>',
+                "accounts", f"g-{a.platform}")
+        else:
+            n, title, sub, body, key, mood = (3, "Where should videos go?", "Pick one to start. You can add more later.",
+                                              platform_picker(), "accounts", "g-grass")
+        dots = "".join(f'<span class="{"on" if i <= n else ""}"></span>' for i in (1, 2, 3))
+        return (f'<header class="top" id="home"><div><div class="eyebrow">ReelRelay · Step {n} of 3</div>'
+                f'<h1>{esc(title)}</h1></div></header><div class="steps">{dots}</div>'
+                f'<section id="setup"><div class="panel big {mood}"><div class="art"></div>'
+                f'<p class="sub">{esc(sub)}</p>{note_html(key) if key else ""}{body}</div></section>'
+                f'<p class="foot">Do this once. After that, ReelRelay works by itself.</p>')
+
+    def settings_section() -> str:
         cap = relay.cfg.captions
         tags = " ".join(cap.get("hashtags") or [])
 
@@ -523,18 +549,35 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
             on = cap.get(name, default)
             return (f'<label class="toggle"><input type="checkbox" name="{name}"{" checked" if on else ""}>'
                     f'<span>{esc(label)}</span></label>')
-        panels.append(
-            '<div class="panel g-tiktok"><div class="art"></div><h3>Captions</h3>'
-            '<p class="sub">Uses the text of the Telegram post, cleaned up.</p>' + note_html("captions")
-            + form("captions", field("hashtags", "Hashtags to add", tags, ph="#reels #viral")
-                   + check("strip_links", "Remove links", True)
-                   + check("strip_mentions", "Remove @usernames", True)
-                   + check("ignore_source_text", "Only use my hashtags (ignore the Telegram text)", False),
-                   "Save captions", I_CHECK))
-        badge = f"{done_count} of 4 done"
-        return (f'<section id="setup"><div class="sec-h"><h2>Setup <span class="count">{badge}</span></h2>'
-                f'<p>A few steps once. After that it runs by itself.</p></div>{progress}'
-                + "".join(panels) + "</section>")
+        captions = note_html("captions") + form(
+            "captions", field("hashtags", "Hashtags to add to every post", tags, ph="#reels #viral")
+            + check("strip_links", "Remove links", True)
+            + check("strip_mentions", "Remove @usernames", True)
+            + check("ignore_source_text", "Only use my hashtags (ignore the Telegram text)", False),
+            "Save", I_CHECK)
+        add_video = f"""
+<form id="addform" method="post" action="/upload" enctype="multipart/form-data" class="stack">
+<input type="hidden" name="csrf" value="{csrf}">
+ <div class="row"><label class="pill" for="vfile">{I_PLUS}Choose video</label>
+  <input class="vh" id="vfile" type="file" name="video" accept="video/*" required><span id="vname"></span></div>
+ <div class="row"><textarea class="field" name="caption" rows="2" placeholder="Caption (optional)"></textarea></div>
+ <div class="row"><button class="pill solid">{I_PLAY}Add to queue</button></div></form>"""
+        log_lines = esc("\n".join(reversed(logs.lines))) or "Nothing yet."
+        tg = (f'<p class="hint">{esc(relay.telegram_status)}.</p>'
+              + '<div class="actions">' + button("tg_forget", "Log out of Telegram", "", "small dark") + "</div>")
+
+        def item(title: str, body: str, key: str = "") -> str:
+            return f'<details class="more" data-key="{key}"><summary>{esc(title)}</summary>{body}</details>'
+        return section("settings", "Settings", "Everything else, tucked away.",
+                       '<div class="panel g-dusk" id="addpanel"><div class="art"></div>'
+                       + note_html("accounts")
+                       + item("Add another account", platform_picker())
+                       + item("Telegram groups to watch", group_picker())
+                       + item("Captions", captions)
+                       + item("Post a video from this device", add_video)
+                       + item("Telegram", tg)
+                       + item("Activity log", f'<pre class="logpre">{log_lines}</pre>')
+                       + f'<p class="hint">Times are {esc(tzone().key)}.</p></div>')
 
     def live() -> str:
         rows = relay.db.list_posts(limit=600)
@@ -585,7 +628,7 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
                 f'<article class="card sm {cls}">{art_html}'
                 f'<span class="chip tag">{esc(PLATFORM.get(r["platform"]))} · {esc(r["account"])}</span>'
                 f'<div class="content"><h3>{esc(title_of(r))}</h3><div class="err">{esc(r["error"])}</div>'
-                f'<div class="actions">{button("retry", "Retry", I_RETRY, "small", id=r["id"])}</div>'
+                f'<div class="actions">{button("retry", "Try again", I_RETRY, "small", id=r["id"])}</div>'
                 f'</div></article>')
 
         # --- accounts
@@ -595,8 +638,8 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
         acc_cards = [account_card(a, counts.get(a.name, {})) for a in relay.cfg.accounts]
         if not acc_cards:
             acc_cards.append('<article class="card g-grass"><div class="art"></div><div class="content">'
-                             '<h3>No accounts yet</h3><p class="sub">Add YouTube, Instagram or TikTok in Setup.</p>'
-                             f'<div class="actions"><a class="pill" href="#setup">{I_PLUS}Add one</a></div>'
+                             '<h3>No accounts yet</h3><p class="sub">Add YouTube, Instagram or TikTok.</p>'
+                             f'<div class="actions"><a class="pill" href="#settings">{I_PLUS}Add one</a></div>'
                              '</div></article>')
 
         # --- recently posted: one card per video, a link pill per platform
@@ -623,44 +666,36 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
         paused = relay.paused.is_set()
         tg = relay.telegram_status
         tg_ok = tg.startswith("watching")
+        n_groups = len(relay.cfg.telegram.chats)
+        if paused:
+            status = "Paused. Nothing is posted until you press Resume."
+        elif tg_ok:
+            status = f"On. Watching {n_groups} group{'s' if n_groups != 1 else ''} for new videos."
+        else:
+            status = f"Telegram {tg}."
         header = (
             f'<header class="top" id="home"><div><div class="eyebrow">ReelRelay</div><h1>Up next</h1></div>'
             f'{button("resume", "Resume", I_PLAY, "small solid") if paused else button("pause", "Pause", I_PAUSE, "small")}'
             f'</header><div class="status"><span class="dot{"" if tg_ok and not paused else " warn"}"></span>'
-            f'<span>{"Posting is paused" if paused else "Posting is on"} · Telegram {esc(tg)}</span></div>')
+            f'<span>{esc(status)}</span></div>')
 
-        parts = [header]
-        setup_first = not wizard.complete()
-        if setup_first:
-            parts.append(setup_section())
-        parts.append(rail("next", next_cards))
+        parts = [header, rail("next", next_cards)]
         if fail_cards:
-            parts.append(section("attention", "Needs attention", "Fix the reason, then retry.",
+            parts.append(section("attention", "Didn't post", "Usually a sign-in ran out. Fix it, then try again.",
                                  '<div class="actions" style="margin:12px var(--pad) 0">'
-                                 + button("retryall", "Retry all", I_RETRY, "small") + "</div>"
+                                 + button("retryall", "Try all again", I_RETRY, "small") + "</div>"
                                  + rail("failed", fail_cards), len(fail_cards)))
-        parts.append(section("accounts", "Your accounts", "Where every new video goes.",
-                             rail("accounts", acc_cards)))
         if post_cards:
-            parts.append(section("posted", "Recently posted", "Tap a platform to open the post.",
+            parts.append(section("posted", "Posted", "Tap a platform to see the post.",
                                  rail("posted", post_cards)))
-        if not setup_first:
-            parts.append(setup_section())
-        parts.append(section("add", "Add a video", "Queue a clip from this device.", f"""
-<form id="addform" method="post" action="/upload" enctype="multipart/form-data" style="display:block">
-<input type="hidden" name="csrf" value="{csrf}">
-<div class="panel g-grass" id="addpanel"><div class="art"></div>
- <h3>Drop in a reel</h3><p class="sub">It goes to every account, on each one's schedule.</p>
- <div class="row"><label class="pill" for="vfile">{I_PLUS}Choose video</label>
-  <input class="vh" id="vfile" type="file" name="video" accept="video/*" required><span id="vname"></span></div>
- <div class="row"><textarea class="field" name="caption" rows="2" placeholder="Caption (optional)"></textarea></div>
- <div class="row"><button class="pill solid">{I_PLAY}Queue it</button></div>
-</div></form>"""))
-        log_lines = esc("\n".join(reversed(logs.lines))) or "Nothing yet."
-        parts.append(section("activity", "Activity", "What ReelRelay did lately.",
-                             f'<details class="log"><summary>Show log <span>›</span></summary><pre>{log_lines}</pre></details>'
-                             f'<p class="foot">Times are {esc(tzone().key)}. This page updates by itself.</p>'))
+        parts.append(section("accounts", "Your accounts", "Every new video goes to each of these.",
+                             rail("accounts", acc_cards)))
+        parts.append(settings_section())
+        parts.append(TABBAR)
         return "".join(parts)
+
+    def body() -> str:
+        return live() if wizard.complete() else setup_flow()
 
     def page() -> str:
         return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -668,13 +703,7 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <title>ReelRelay</title><style>{CSS}</style></head><body>
 <div class="topfade"></div>
-<div class="wrap" id="live">{live()}</div>
-<nav class="tabbar" aria-label="Sections">
- <a href="#home" data-target="home" class="on">{T_HOME}Home</a>
- <a href="#accounts" data-target="accounts">{T_ACCOUNTS}Accounts</a>
- <a href="#add" data-target="add">{T_ADD}Add</a>
- <a href="#setup" data-target="setup">{T_SETUP}Setup</a>
-</nav>
+<div class="wrap" id="live">{body()}</div>
 <script>{JS}</script></body></html>"""
 
     class Handler(BaseHTTPRequestHandler):
@@ -722,7 +751,7 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
             url = urllib.parse.urlparse(self.path)
             if url.path == "/":
                 if "partial=1" in url.query:
-                    return self._send(live())
+                    return self._send(body())
                 return self._send(page())
             q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
             if url.path == "/connect/youtube":
@@ -796,6 +825,8 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
                 wizard.forget_telegram_keys()
             elif action == "tg_phone":
                 wizard.send_code(g("phone"))
+            elif action == "tg_webcode":
+                wizard.web_code(g("code"), g("tz"))
             elif action == "tg_code":
                 wizard.sign_in_code(g("code"))
             elif action == "tg_password":
@@ -807,7 +838,7 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
                 wizard.flash("groups", True, "Saved. Watching these now.")
             elif action == "acc_add":
                 name = wizard.add_account(g("platform"), f)
-                wizard.flash("accounts", True, f"Added {name}. Press Connect on its card below.")
+                wizard.flash(name, True, f"Added {name}.")
             elif action == "acc_remove":
                 wizard.remove_account(g("account"))
             elif action == "acc_schedule":

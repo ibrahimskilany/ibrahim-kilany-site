@@ -38,10 +38,13 @@ def post(url, fields=None, body=None, ctype=None):
         return e.code
 
 
-def test_page_pause_upload_and_csrf(running, tmp_path):
+def test_page_pause_upload_and_csrf(running, tmp_path, monkeypatch):
     relay, base = running
     html = urllib.request.urlopen(base + "/").read().decode()
-    assert "ReelRelay" in html and "yt" in html
+    assert "Step 1 of 3" in html and "Up next" not in html     # setup comes first, alone
+    monkeypatch.setattr("reelrelay.wizard.Wizard.complete", lambda self: True)
+    html = urllib.request.urlopen(base + "/").read().decode()
+    assert "Up next" in html and "Your accounts" in html and "Settings" in html
     csrf = re.search(r'name="csrf" value="([^"]+)"', html).group(1)
 
     assert post(base + "/pause", {"csrf": "wrong"}) == 403

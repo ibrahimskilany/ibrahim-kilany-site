@@ -169,7 +169,8 @@ def test_setup_screens_over_http(relay):
     base = f"http://127.0.0.1:{server.server_address[1]}"
     try:
         page = urllib.request.urlopen(base + "/").read().decode()
-        assert 'id="setup"' in page and "0 of 4 done" in page and "my.telegram.org" in page
+        assert 'id="setup"' in page and "Step 1 of 3" in page and "Send me a code" in page
+        assert 'class="tabbar"' not in page and "Up next" not in page   # nothing else while setting up
         csrf = re.search(r'name="csrf" value="([^"]+)"', page).group(1)
         data = urllib.parse.urlencode({"csrf": csrf, "api_id": "42", "api_hash": "f" * 32,
                                        "tz": "Africa/Cairo"}).encode()
@@ -178,9 +179,61 @@ def test_setup_screens_over_http(relay):
         data = urllib.parse.urlencode({"csrf": csrf, "api_id": "x", "api_hash": "y"}).encode()
         urllib.request.urlopen(urllib.request.Request(base + "/tg_keys", data=data))
         page = urllib.request.urlopen(base + "/?partial=1").read().decode()
-        assert "1 of 4 done" in page and "api_hash is 32 letters" not in page  # keys already saved: login step
+        assert "Step 1 of 3" in page and "api_hash is 32 letters" not in page  # keys already saved: login step
+        assert "I already have an api_id" not in page
         # connect link for an unknown account fails softly back to the page
         req = urllib.request.urlopen(base + "/connect/youtube?account=nope")
         assert req.status == 200
     finally:
         server.shutdown()
+
+
+APPS_EMPTY = """<form id="app_create_form" action="/apps/create"><input type="hidden" name="hash" value="abc&amp;123"/>
+<input name="app_title"><input name="app_shortname"><input name="app_url">
+<input type="radio" name="app_platform" value="android"><input type="radio" name="app_platform" value="desktop">
+<textarea name="app_desc"></textarea><button type="submit">Create</button></form>"""
+APPS_NEW_LAYOUT = """<div class="row"><div class="k">api_id</div><div class="v"><span>31415926</span>
+<button data-copy="31415926">Copy</button></div></div><div class="row"><div class="k">api_hash</div>
+<div class="v"><span class="spoiler" id="h" data-value="abcdefabcdefabcdefabcdefabcdef12"></span>
+<button data-reveal="#h">Show</button></div></div>"""
+APPS_DONE = """<div class="form-group"><label for="app_id">App api_id:</label>
+<div class="col-md-7"><span class="form-control input-xlarge uneditable-input" onclick="this.select();"><strong>7654321</strong></span></div></div>
+<div class="form-group"><label for="app_hash">App api_hash:</label>
+<div class="col-md-7"><span class="form-control input-xlarge uneditable-input" onclick="this.select();">0123456789abcdef0123456789abcdef</span></div></div>"""
+
+
+@responses.activate
+def test_keys_come_from_my_telegram_org(relay, monkeypatch):
+    from reelrelay.mytelegram import parse_create_hash, parse_keys
+    assert parse_keys(APPS_DONE) == (7654321, "0123456789abcdef0123456789abcdef")
+    assert parse_keys(APPS_EMPTY) is None and parse_create_hash(APPS_EMPTY) == "abc&123"
+    assert parse_keys(APPS_NEW_LAYOUT) == (31415926, "abcdefabcdefabcdefabcdefabcdef12")
+
+    base = "https://my.telegram.org"
+    responses.post(f"{base}/auth/send_password", json={"random_hash": "RH"})
+    responses.post(f"{base}/auth/login", body="Invalid confirmation code!")
+    responses.post(f"{base}/auth/login", body="true")
+    responses.get(f"{base}/apps", body=APPS_EMPTY)
+    responses.post(f"{base}/apps/create", body="")
+    responses.get(f"{base}/apps", body=APPS_DONE)
+    sent = []
+
+    def fake_send(self, phone):
+        sent.append((phone, self.cfg.telegram.api_id))
+        self.tg_phone, self.tg_stage = phone, "code"
+    w = Wizard(relay)
+    w.send_code("0020 100 123 4567")
+    assert w.tg_stage == "web_code" and w.tg_phone == "+201001234567"
+    assert "phone=%2B201001234567" in responses.calls[0].request.body
+    with pytest.raises(SetupError, match="code didn't work"):
+        w.web_code("wrong")
+    monkeypatch.setattr(Wizard, "send_code", fake_send)
+    w.web_code("aBcD3fGh1jK", "Africa/Cairo")
+    assert relay.cfg.telegram.api_id == 7654321
+    assert relay.cfg.telegram.api_hash == "0123456789abcdef0123456789abcdef"
+    assert sent == [("+201001234567", 7654321)] and w.tg_stage == "code"
+    create = [c for c in responses.calls if c.request.url.endswith("/apps/create")][0]
+    body = urllib.parse.parse_qs(create.request.body)
+    assert body["hash"] == ["abc&123"] and body["app_platform"] == ["desktop"]
+    assert "telegram" not in body["app_title"][0].lower() and len(body["app_title"][0]) >= 5
+    assert re.fullmatch(r"reelrelay\d{6}", body["app_shortname"][0])
