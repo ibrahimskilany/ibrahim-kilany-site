@@ -51,7 +51,7 @@ body:not(.on-index) .back{display:block}
 .menu{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,24px);background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 6px 30px rgba(0,0,0,.08);padding:0 18px;min-height:46px;width:max-content;max-width:100%;margin:0 auto;overflow-x:auto;scrollbar-width:none}
 .menu button{display:flex;align-items:center;gap:4px;font:500 12px/1 var(--f);text-transform:uppercase;letter-spacing:0;min-height:44px;white-space:nowrap}
 .menu sup{font-size:8px;color:var(--mute);font-weight:500;align-self:flex-start;margin-top:12px}
-.menu button.on:before{content:"";width:4px;height:4px;border-radius:50%;background:#000}
+.menu button.on:before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:#000}
 .clock{font:500 12px/1 var(--f);color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .card{position:absolute;left:0;right:0;bottom:calc(100% + 8px);background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.1);padding:16px;max-height:calc(100dvh - 120px);overflow:auto;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .3s,transform .3s}
 .card.open{opacity:1;transform:none;pointer-events:auto}
