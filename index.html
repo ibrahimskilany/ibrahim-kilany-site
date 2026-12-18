@@ -872,7 +872,7 @@ form.addEventListener("submit",async e=>{
     clearTimeout(tm);const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)==="true";
   }catch(err){ok=false}
   sending=false;btn.textContent="Send brief";btn.disabled=false;
-  $("#d-sent").hidden=!ok;if(ok&&typeof SFX!=="undefined")SFX.chime();$("#d-manual").hidden=ok;$("#bmail").hidden=ok;
+  $("#d-sent").hidden=!ok;if(ok&&typeof SFX!=="undefined")SFX.chime();if(ok&&window.IKT)IKT("brief-sent");$("#d-manual").hidden=ok;$("#bmail").hidden=ok;
   if(ok){try{localStorage.removeItem(KEY)}catch(e){}}
   $("#done").classList.add("on");$("#done").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
 });
@@ -949,6 +949,28 @@ return api})();
 /* bundle tile plays only while on screen */
 (()=>{const k=document.querySelector(".pt.kin");if(!k||!("IntersectionObserver" in window))return k&&k.classList.add("play");new IntersectionObserver(es=>es.forEach(e=>k.classList.toggle("play",e.isIntersecting)),{threshold:.15}).observe(k)})();
 document.querySelector(".as-f").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll(".as-f button").forEach(x=>x.classList.toggle("on",x===b));const f=b.dataset.f;document.querySelectorAll(".ac").forEach(a=>a.hidden=f!=="all"&&a.dataset.c!==f)});
+/* ---- visitor counts (no cookies, no personal data; real site only) ---- */
+(()=>{const q=location.search;
+if(/[?&]notrack\b/.test(q))localStorage.setItem("ik-notrack","1");
+if(/[?&]track\b/.test(q))localStorage.removeItem("ik-notrack");
+if(location.hostname!=="ibrahimskilany.github.io"||navigator.webdriver||localStorage.getItem("ik-notrack"))return;
+const A="https://abacus.jasoncameron.dev/hit/ibrahimkilany-site/",k=s=>String(s).toLowerCase().replace(/[^a-z0-9_-]+/g,"-").slice(0,60);
+const hit=key=>{try{fetch(A+k(key),{mode:"no-cors",keepalive:true,cache:"no-store"})}catch(e){}};window.IKT=hit;
+if(!sessionStorage.getItem("ik-v")){sessionStorage.setItem("ik-v","1");
+ hit("visits");hit("day-"+new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"}));
+ let r="";try{r=document.referrer?new URL(document.referrer).hostname:""}catch(e){}
+ const src=!r||r===location.hostname?"direct":/instagram/.test(r)?"instagram":/linkedin|lnkd/.test(r)?"linkedin":/behance/.test(r)?"behance":/google/.test(r)?"google":/facebook|fb\./.test(r)?"facebook":/(^|\.)t\.co$|twitter|x\.com/.test(r)?"x":/whatsapp/.test(r)?"whatsapp":/is\.gd/.test(r)?"shortlink":"other";
+ hit("ref-"+src);hit(matchMedia("(pointer:coarse)").matches?"dev-phone":"dev-desktop");
+ if(!localStorage.getItem("ik-seen")){localStorage.setItem("ik-seen","1");hit("new-visitors")}}
+const seen=new Set(),pv=()=>{let h=decodeURIComponent(location.hash.slice(1))||"home";if(h==="index")h="home";if(seen.has(h))return;seen.add(h);
+ hit(/^nda-/.test(h)?"page-nda":["home","work","about","brief","assets","contact","resume"].includes(h)?"page-"+h:"proj-"+h)};
+pv();addEventListener("hashchange",pv);
+document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;const u=a.getAttribute("href")||"";
+ const m=/assets\/plugins\/([A-Za-z0-9-]+)\.(ccx|zip|pdf)/.exec(u);
+ if(m){hit("dl-"+m[1]);if(m[2]!=="pdf")hit("downloads")}
+ else if(/^mailto:/.test(u))hit(/Hiring/.test(decodeURIComponent(u))?"click-hire":"click-email");
+ else if(/resume\.(pdf|html)/.test(u))hit("click-resume")},true);
+})();
 </script>
 </body>
 </html>

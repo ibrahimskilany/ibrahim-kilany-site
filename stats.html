@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Stats — Ibrahim Kilany</title>
+<style>
+:root{--f:"Helvetica Neue",Helvetica,Arial,sans-serif;--mute:#8a8a8a}
+*{box-sizing:border-box}body{margin:0;font-family:var(--f);color:#000;background:#fff;padding:28px 20px 80px;max-width:1200px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;font:500 12px/1 var(--f);text-transform:uppercase;margin-bottom:44px}
+.top a{color:#000;text-decoration:none}
+.lbl{font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;margin-bottom:14px}
+h1{font:500 clamp(48px,9vw,120px)/.85 var(--f);letter-spacing:-.06em;text-transform:uppercase;margin:0 0 36px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#e6e6e6;border:1px solid #e6e6e6;margin-bottom:48px}
+.kpi{background:#fff;padding:18px 16px}.kpi b{display:block;font:500 clamp(34px,5vw,64px)/.9 var(--f);letter-spacing:-.05em;margin-top:14px}
+.kpi span{font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute)}
+section{border-top:1px solid #000;padding-top:14px;margin-bottom:44px}
+h2{font:500 11px/1 var(--f);text-transform:uppercase;margin:0 0 18px;display:flex;justify-content:space-between}h2 i{font-style:normal;color:var(--mute)}
+.days{display:flex;align-items:flex-end;gap:6px;height:160px}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.days em{display:block;width:100%;background:#000;min-height:1px}
+.days small{font:500 9px/1 var(--f);color:var(--mute)}.days strong{font:500 10px/1 var(--f)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 3fr 44px;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #eee;font:500 12px/1.2 var(--f);text-transform:uppercase}
+.row .bar{height:8px;background:#f0f0f0}.row .bar i{display:block;height:100%;background:#000}
+.row b{text-align:right;font-weight:500}.row.z{color:#bbb}.row.z .bar i{background:#ddd}
+.note{font:300 14px/1.45 var(--f);color:#444;max-width:62ch}
+button{font:500 11px/1 var(--f);text-transform:uppercase;padding:12px 16px;border:1px solid #000;background:#fff;cursor:pointer}
+button.on{background:#000;color:#fff}
+#prog{font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div class="top"><span>Ibrahim Kilany</span><a href="./">← Back to site</a></div>
+<div class="lbl"><span>(Stats) — Private, not linked from the site</span><span id="prog">Loading…</span></div>
+<h1>Visitors</h1>
+<div class="kpis">
+ <div class="kpi"><span>Visits</span><b id="k-visits">—</b></div>
+ <div class="kpi"><span>New visitors</span><b id="k-new">—</b></div>
+ <div class="kpi"><span>Plug-in downloads</span><b id="k-dl">—</b></div>
+ <div class="kpi"><span>Briefs sent</span><b id="k-brief">—</b></div>
+</div>
+<section><h2>Visits per day <i>Last 14 days</i></h2><div class="days" id="days"></div></section>
+<div class="grid2">
+ <section><h2>Pages opened <i>Once per visit</i></h2><div id="pages"></div></section>
+ <section><h2>Where visitors came from</h2><div id="refs"></div><h2 style="margin-top:28px">Device</h2><div id="devs"></div><h2 style="margin-top:28px">Contact clicks</h2><div id="clicks"></div></section>
+</div>
+<section><h2>Projects opened <i>Most viewed first</i></h2><div id="projs"></div></section>
+<section><h2>Downloads <i>Each plug-in</i></h2><div id="dls"></div></section>
+<section><h2>This device</h2>
+ <p class="note">Your own visits shouldn't count. Press the button on every phone and computer you use to view the site. It only affects that browser.</p>
+ <button id="me"></button>
+ <p class="note" style="margin-top:22px;color:#8a8a8a">Counts only, no cookies and no personal data. A visit is one browser session. A counter that gets no new hits for about 6 months is cleared by the counting service.</p>
+</section>
+<script>
+const NS="ibrahimkilany-site",G="https://abacus.jasoncameron.dev/get/"+NS+"/";
+const me=document.getElementById("me"),setMe=()=>{const off=!!localStorage.getItem("ik-notrack");me.textContent=off?"✓ This device is not counted — count it again":"Don't count my visits on this device";me.classList.toggle("on",off)};
+me.onclick=()=>{localStorage.getItem("ik-notrack")?localStorage.removeItem("ik-notrack"):localStorage.setItem("ik-notrack","1");setMe()};setMe();
+const PAGES=[["home","Home"],["work","Work"],["about","About"],["brief","Brief"],["assets","Assets"],["contact","Contact"],["nda","Confidential"],["resume","Résumé"]];
+const REFS=[["direct","Direct / typed"],["shortlink","is.gd short link"],["instagram","Instagram"],["linkedin","LinkedIn"],["behance","Behance"],["google","Google"],["whatsapp","WhatsApp"],["facebook","Facebook"],["x","X"],["other","Other sites"]];
+const DEVS=[["phone","Phone / tablet"],["desktop","Desktop"]];
+const CLICKS=[["hire","Hire me"],["email","Email"],["resume","Résumé"]];
+const DL=[["indesign-plugins-all","All plug-ins (ZIP)"],["InDesign-Plugins-Guide","Plug-in guide (PDF)"],["layoutflow","LayoutFlow"],["gridforge","GridForge"],["printmarks-pro","PrintMarks Pro"],["preflight-inspector","Preflight Inspector"],["pdf-print-exporter","PDF Print Exporter"],["step-repeat-imposer","Step & Repeat"],["ink-manager","Ink Manager"],["bleed-extender","Bleed Extender"],["print-setup-studio","Print Setup Studio"],["typescale-studio","TypeScale Studio"],["style-sweeper","Style Sweeper"],["typo-cleaner","Typo Cleaner"],["placeholder-kit","Placeholder Kit"],["image-fitter","Image Fitter"],["table-styler","Table Styler"],["folio-numbering","Folio & Sections"],["color-harmony","Color Harmony"],["layer-commander","Layer Commander"],["smart-captions","Smart Captions"],["qr-code-studio","QR Code Studio"],["contrast-checker","Contrast Checker"],["pantone-converter","Pantone Converter"],["color-specs","Color Specs"]];
+const day=n=>new Date(Date.now()-n*864e5).toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"});
+const DAYS=[...Array(14)].map((_,i)=>day(13-i));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const cache={};let done=0,total=0;
+async function get(key){if(key in cache)return cache[key];
+ for(let t=0;t<3;t++){try{const r=await fetch(G+key.toLowerCase(),{cache:"no-store"});if(r.status===404)return cache[key]=0;if(r.status===429){await sleep(2500);continue}const j=await r.json();return cache[key]=j.value>0?j.value:0}catch(e){await sleep(800)}}return cache[key]=0}
+const prog=document.getElementById("prog");
+async function many(keys){const out=[];for(const k of keys){out.push(await get(k));done++;prog.textContent=`Loading ${done}/${total}`;await sleep(360)}return out}
+const rows=(el,items,vals,sort)=>{let z=items.map((x,i)=>[x[1],vals[i]]);if(sort)z.sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...z.map(x=>x[1]));
+ document.getElementById(el).innerHTML=z.map(([n,v])=>`<div class="row${v?"":" z"}"><span>${n}</span><span class="bar"><i style="width:${v/mx*100}%"></i></span><b>${v}</b></div>`).join("")};
+(async()=>{
+ const ids=await fetch("./index.html",{cache:"no-store"}).then(r=>r.text()).then(t=>[...t.matchAll(/id:"([a-z0-9-]+)",name:"([^"]+)"/g)].map(m=>[m[1],m[2]])).catch(()=>[]);
+ total=4+DAYS.length+PAGES.length+REFS.length+DEVS.length+CLICKS.length+ids.length+DL.length;
+ const [v,n,d,b]=await many(["visits","new-visitors","downloads","brief-sent"]);
+ [["k-visits",v],["k-new",n],["k-dl",d],["k-brief",b]].forEach(([i,x])=>document.getElementById(i).textContent=x);
+ const dv=await many(DAYS.map(x=>"day-"+x));const mx=Math.max(1,...dv);
+ document.getElementById("days").innerHTML=DAYS.map((x,i)=>`<div><strong>${dv[i]||""}</strong><em style="height:${dv[i]/mx*120}px"></em><small>${x.slice(8)}/${x.slice(5,7)}</small></div>`).join("");
+ rows("pages",PAGES,await many(PAGES.map(x=>"page-"+x[0])),true);
+ rows("refs",REFS,await many(REFS.map(x=>"ref-"+x[0])),true);
+ rows("devs",DEVS,await many(DEVS.map(x=>"dev-"+x[0])));
+ rows("clicks",CLICKS,await many(CLICKS.map(x=>"click-"+x[0])));
+ rows("projs",ids,await many(ids.map(x=>"proj-"+x[0])),true);
+ rows("dls",DL,await many(DL.map(x=>"dl-"+x[0])),true);
+ prog.textContent="Updated "+new Date().toLocaleString();
+})();
+</script></body></html>
