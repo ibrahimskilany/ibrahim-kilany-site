@@ -245,11 +245,11 @@ body.on-index #speed{right:calc(var(--g) + 62px)}
 .as-f{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
 .as-f button{font:500 11px/1 var(--f);text-transform:uppercase;padding:10px 14px;border:1px solid #ddd;border-radius:999px;color:#555;transition:all .2s}
 .as-f button[disabled]{color:#bbb;border-color:#eee;cursor:default}.as-f button[disabled]:hover{color:#bbb;border-color:#eee}.as-f sup{font-size:8px;margin-left:5px;vertical-align:top;position:relative;top:-2px}
-.as-f button.on,.as-f button:not([disabled]):hover{border-color:#000;color:#000}.as-f button.on{background:#000;color:#fff}
+@media(hover:hover){.as-f button:not([disabled]):hover{border-color:#000;color:#000}}.as-f button.on,.as-f button.on:hover{border-color:#000;background:#000;color:#fff}
 .as-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
 .ac{display:flex;flex-direction:column;gap:12px}
 .ac .pt{position:relative;aspect-ratio:3/2;background:#f3f3f3;color:#000;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;transition:background .3s,color .3s}
-.ac .pt.dk,.ac:hover .pt{background:#000;color:#fff}.ac .pt.dk .tg{background:#fff;color:#000}
+.ac .pt.dk{background:#000;color:#fff}@media(hover:hover){.ac:hover .pt{background:#000;color:#fff}}.ac .pt.dk .tg{background:#fff;color:#000}
 .ac .pt .n{position:absolute;left:16px;top:14px;font:500 11px/1 var(--f)}
 .ac .pt .tg{left:auto;right:12px;top:12px}
 .ac .pt b{font:500 clamp(24px,2.4vw,36px)/.95 var(--f);letter-spacing:-.045em;text-transform:uppercase}
