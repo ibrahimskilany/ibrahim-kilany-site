@@ -23,18 +23,27 @@ You control everything from a dashboard in your browser at **http://127.0.0.1:87
 
 Next time, double-click **`windows\start.bat`**. To start ReelRelay automatically in the background whenever you sign in to Windows, double-click **`windows\autostart-on.bat`** (undo with `autostart-off.bat`).
 
-### Android
-1. Install **Termux** from **F-Droid**, not the Play Store (that version is outdated). Optional: **Termux:API** and **Termux:Boot**, also from F-Droid.
-2. On GitHub, press **Code → Download ZIP** in the phone's browser.
-3. Open Termux and run:
-   ```sh
-   termux-setup-storage            # allow access to Downloads (tap Allow)
-   pkg install -y unzip
-   unzip ~/storage/downloads/*.zip -d ~ && cd ~/*/reel-relay
-   bash android/setup-termux.sh
-   bash android/start.sh
-   ```
-4. In Android settings, open Termux → **Battery → Unrestricted**. Otherwise Android stops it in the background.
+### Android (app)
+1. Copy **`ReelRelay-1.0.apk`** to the phone and tap it.
+2. If Android asks, allow installing apps from that source (Chrome, Files or the Claude app). Then tap **Install**.
+3. Open **ReelRelay**. Allow notifications, and allow it to **run in the background** when asked. This keeps it working while the screen is off.
+
+The app keeps running in the background with a small "ReelRelay is running" notification, and starts again when the phone restarts. To stop it, tap **Stop** on the notification.
+Android 8 or newer is needed (64-bit phones, which is nearly all of them).
+
+Some phone makers (Xiaomi, Huawei, Oppo, Vivo, Samsung) are extra aggressive about stopping background apps. If ReelRelay stops by itself, set it to **No restrictions / Allow background activity** in the phone's battery settings for the app.
+
+<details><summary>Alternative: run it in Termux instead of the app</summary>
+
+Install Termux from F-Droid, download this repository as a ZIP, then in Termux:
+```sh
+termux-setup-storage
+pkg install -y unzip
+unzip ~/storage/downloads/*.zip -d ~ && cd ~/*/reel-relay
+bash android/setup-termux.sh
+bash android/start.sh
+```
+</details>
 
 Run ReelRelay on **one device at a time**. Two copies would both read your groups and post every video twice.
 
@@ -77,6 +86,7 @@ Everything stays on your device, in the `data` folder: videos, logins, settings 
 ## Advanced
 
 - **Dashboard from another device.** Copy `config.example.yaml` to `config.yaml` and set `dashboard.host: 0.0.0.0` and a `dashboard.password`. Then open `http://<device IP>:8765` on your home Wi-Fi. Connect YouTube on the device that runs ReelRelay.
+- **Building the Android app:** see `android-app/README.md`.
 - **`config.yaml`** also has filters (`max_duration`, `vertical_only`), `catch_up_limit` and `keep_files`. Settings made in the dashboard win over `config.yaml`.
 - **Command line** (`.venv\Scripts\reelrelay` on Windows, `.venv/bin/reelrelay` on Android): `run`, `status`, `retry --all-failed`, `add-file video.mp4`, `check`, `telegram-login`, `list-chats`, `auth <account>`.
 - **Tests:** `pip install -e ".[test]"` then `pytest`.

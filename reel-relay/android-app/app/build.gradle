@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+
+// Optional release signing: android-app/keystore.properties (kept out of git) with
+// storeFile, storePassword, keyAlias, keyPassword. Without it the APK is debug-signed.
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file("keystore.properties")
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+
+android {
+    namespace 'com.reelrelay.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.reelrelay.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystoreFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// The app runs the same Python engine as the Windows version: copy it in at build time.
+def pySrc = layout.buildDirectory.dir("pysrc")
+tasks.register('syncReelRelay', Sync) {
+    from("../../reelrelay") { exclude '**/__pycache__/**' }
+    into(pySrc.map { it.dir('reelrelay') })
+}
+preBuild.dependsOn 'syncReelRelay'
+tasks.matching { it.name ==~ /merge.*PythonSources/ }.configureEach { dependsOn 'syncReelRelay' }
+
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        pip {
+            // pyaes (used by Telethon) is only published as source; a pure-Python wheel of it
+            // is kept in android-app/wheels.
+            options "--find-links", "${rootDir}/wheels"
+            install "telethon"
+            install "requests"
+            install "google-auth"
+            install "google-auth-oauthlib"
+            install "tzdata"
+        }
+        pyc { src = true; pip = true }
+    }
+    sourceSets {
+        main { srcDir "build/pysrc" }
+    }
+}

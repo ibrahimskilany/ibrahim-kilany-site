@@ -276,3 +276,42 @@ def test_tiktok_api_error_is_permanent(tmp_path):
                    json={"error": {"code": "unaudited_client_can_only_post_to_private_accounts", "message": "m"}})
     with pytest.raises(PermanentError):
         pub.publish(video_file(tmp_path), "c", "")
+
+
+@responses.activate
+def test_youtube_resumable_upload(tmp_path, monkeypatch):
+    from reelrelay.publishers import youtube as yt
+    monkeypatch.setattr(yt, "CHUNK", 4)
+    store = TokenStore(tmp_path)
+    store.save("yt", {"token": "AT", "refresh_token": "R", "client_id": "c", "client_secret": "s",
+                      "expiry": (datetime.now(timezone.utc) + timedelta(hours=1)).replace(tzinfo=None).isoformat()})
+    pub = yt.YouTubePublisher(Account(name="yt", platform="youtube"), store)
+    responses.post(yt.UPLOAD, status=200, headers={"Location": "https://up.example/session"})
+    responses.put("https://up.example/session", status=308, headers={"Range": "bytes=0-3"})
+    responses.put("https://up.example/session", status=308, headers={"Range": "bytes=0-7"})
+    responses.put("https://up.example/session", status=200, json={"id": "VID123"})
+    res = pub.publish(video_file(tmp_path), "desc", "Title #Shorts")   # 11 bytes in 4-byte chunks
+    assert res.url == "https://youtube.com/shorts/VID123"
+    start = responses.calls[0].request
+    assert start.headers["Authorization"] == "Bearer AT" and start.headers["X-Upload-Content-Length"] == "11"
+    assert json.loads(start.body)["snippet"]["title"] == "Title #Shorts"
+    assert [c.request.headers["Content-Range"] for c in responses.calls[1:]] == \
+        ["bytes 0-3/11", "bytes 4-7/11", "bytes 8-10/11"]
+
+
+@responses.activate
+def test_youtube_quota_is_retried_later_and_bad_request_is_permanent(tmp_path):
+    from reelrelay.publishers import youtube as yt
+    from reelrelay.publishers import PublishError
+    store = TokenStore(tmp_path)
+    store.save("yt", {"token": "AT", "refresh_token": "R", "client_id": "c", "client_secret": "s",
+                      "expiry": (datetime.now(timezone.utc) + timedelta(hours=1)).replace(tzinfo=None).isoformat()})
+    pub = yt.YouTubePublisher(Account(name="yt", platform="youtube"), store)
+    responses.post(yt.UPLOAD, status=403, json={"error": {"message": "quota", "errors": [{"reason": "quotaExceeded"}]}})
+    with pytest.raises(PublishError) as e:
+        pub.publish(video_file(tmp_path), "d", "t")
+    assert not isinstance(e.value, PermanentError)
+    responses.replace(responses.POST, yt.UPLOAD, status=400,
+                      json={"error": {"message": "bad title", "errors": [{"reason": "invalidTitle"}]}})
+    with pytest.raises(PermanentError):
+        pub.publish(video_file(tmp_path), "d", "t")

@@ -30,28 +30,35 @@ def _setup_logging(cfg_dir: Path | None = None):
     buf = LogBuffer()
     logging.getLogger("reelrelay").addHandler(buf)
     logging.getLogger("telethon").setLevel(logging.WARNING)
-    logging.getLogger("googleapiclient").setLevel(logging.WARNING)
     return buf
 
 
 def cmd_run(cfg, args) -> None:
+    run_app(cfg, dashboard=not args.no_dashboard, telegram=not args.no_telegram, open_browser=args.open)
+
+
+def run_app(cfg, *, dashboard: bool = True, telegram: bool = True, open_browser: bool = False,
+            logs=None) -> bool:
+    """Run ReelRelay until stopped. Returns False if another copy is already running."""
     from .dashboard import start_dashboard
     from .relay import Relay
     from .telegram_watcher import NotLoggedIn, TelegramWatcher
 
-    logs = _setup_logging(cfg.data_dir)
+    if logs is None:
+        logs = _setup_logging(cfg.data_dir)
     relay = Relay(cfg)
-    if not args.no_dashboard:
+    if dashboard:
         url = f"http://127.0.0.1:{cfg.dashboard_port}"
         try:
             start_dashboard(relay, logs)
         except OSError:
             # Port taken: almost always ReelRelay already running. Never run two (double posts).
             print(f"ReelRelay is already running. Opening {url}")
-            import webbrowser
-            webbrowser.open(url)
-            return
-        if args.open:
+            if open_browser or open_browser is None:
+                import webbrowser
+                webbrowser.open(url)
+            return False
+        if open_browser:
             import webbrowser
             webbrowser.open(url)
 
@@ -65,7 +72,7 @@ def cmd_run(cfg, args) -> None:
     async def main() -> None:
         worker = asyncio.create_task(relay.worker())
         await asyncio.sleep(0)  # let the worker register the event loop
-        if args.no_telegram:
+        if not telegram:
             relay.telegram_status = "off (--no-telegram)"
             await worker
             return
@@ -109,6 +116,7 @@ def cmd_run(cfg, args) -> None:
         asyncio.run(main())
     except KeyboardInterrupt:
         log.info("Stopped.")
+    return True
 
 
 def cmd_telegram_login(cfg, args) -> None:

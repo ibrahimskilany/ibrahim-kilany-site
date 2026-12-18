@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-import yaml
 
 PLATFORMS = ("youtube", "instagram", "tiktok")
 _ENV_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
@@ -283,6 +282,7 @@ def load_config(path: str | Path) -> Config:
     load_dotenv(path.parent / ".env")
     raw: dict[str, Any] = {}
     if path.is_file():
+        import yaml  # only needed when a config.yaml exists (the Android app has none)
         with path.open(encoding="utf-8") as f:
             raw = _expand(yaml.safe_load(f) or {})
     data_dir = resolve_data_dir(raw, path.parent)
