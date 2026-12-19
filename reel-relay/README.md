@@ -24,7 +24,7 @@ You control everything from a dashboard in your browser at **http://127.0.0.1:87
 Next time, double-click **`windows\start.bat`**. To start ReelRelay automatically in the background whenever you sign in to Windows, double-click **`windows\autostart-on.bat`** (undo with `autostart-off.bat`).
 
 ### Android (app)
-1. Copy **`ReelRelay-1.1.apk`** to the phone and tap it.
+1. Copy **`ReelRelay-1.2.apk`** to the phone and tap it.
 2. If Android asks, allow installing apps from that source (Chrome, Files or the Claude app). Then tap **Install**.
 3. Open **ReelRelay**. Allow notifications, and allow it to **run in the background** when asked. This keeps it working while the screen is off.
 
@@ -53,7 +53,9 @@ The first time you open ReelRelay it shows one step at a time, and nothing else,
 
 1. **Connect Telegram.** Type your phone number. Telegram sends two codes to your Telegram app (in the chat named "Telegram"); type each one when asked, and your Telegram password if you have one. ReelRelay gets your Telegram API keys from my.telegram.org by itself with the first code. If that ever fails, you can still type the keys yourself under "I already have an api_id and api_hash".
 2. **Pick your groups.** Tick the groups and channels that post the videos. The ones with the most videos are at the top.
-3. **Where videos go.** Tap YouTube, Instagram or TikTok, follow the few steps shown, then sign in. Each platform asks for a free developer app once; that is their rule, not ReelRelay's.
+3. **Where videos go.** Two ways:
+   - **Easy way (Upload-Post):** make an account at [Upload-Post](https://app.upload-post.com/), copy an API key from its API Keys page, and paste it into ReelRelay. Then press **Sign in to your accounts** and sign in to YouTube, Instagram and/or TikTok on Upload-Post's page. ReelRelay adds each one by itself. Upload-Post's free plan allows 10 videos a month and has no TikTok; its Basic plan ($24 a month when this was written) adds TikTok and unlimited videos. You pay Upload-Post directly.
+   - **Free way (your own developer apps):** tap YouTube, Instagram or TikTok, follow the few steps shown, then sign in. Each platform asks for a free developer app once.
 
 After that the home screen shows what is up next, what was posted, and your accounts. Everything else (more accounts, captions and hashtags, other groups, posting a video by hand, the activity log) is under **Settings** at the bottom.
 

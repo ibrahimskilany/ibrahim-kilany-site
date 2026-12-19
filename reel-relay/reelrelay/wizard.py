@@ -421,10 +421,79 @@ class Wizard:
 
     def connected(self, name: str) -> bool:
         acc = self.cfg.account(name)
+        if acc.options.get("via") == "uploadpost":
+            return self.uploadpost_ready()
         has_token = bool(self.relay.tokens.load(name) or acc.options.get("access_token"))
         if acc.platform == "instagram":
             return has_token and bool(acc.options.get("ig_user_id"))
         return has_token
+
+    # ---- Upload-Post: one key instead of a developer app per platform -------------------
+    def uploadpost_ready(self) -> bool:
+        from .publishers.uploadpost import STORE
+        return bool((self.relay.tokens.load(STORE) or {}).get("api_key"))
+
+    def uploadpost_key(self, key: str) -> None:
+        from .publishers.base import PublishError
+        from .publishers.uploadpost import STORE, UploadPost
+        key = key.strip()
+        if len(key) < 10:
+            raise SetupError("Paste the whole API key from Upload-Post (API Keys page).")
+        up = UploadPost(key)
+        try:
+            me = up.me()
+            user = up.ensure_profile()
+        except PublishError as e:
+            raise SetupError(str(e)) from None
+        self.relay.tokens.save(STORE, {"api_key": key, "user": user, "plan": me.get("plan") or ""})
+        log.info("Upload-Post connected (plan: %s)", me.get("plan") or "unknown")
+
+    def uploadpost_connect_url(self, redirect_url: str) -> str:
+        from .publishers.base import PublishError
+        from .publishers.uploadpost import STORE, UploadPost
+        saved = self.relay.tokens.load(STORE) or {}
+        if not saved.get("api_key"):
+            raise SetupError("Paste your Upload-Post API key first.")
+        try:
+            return UploadPost(saved["api_key"]).connect_url(saved.get("user") or "reelrelay", redirect_url,
+                                                            list(PLATFORMS))
+        except PublishError as e:
+            raise SetupError(str(e)) from None
+
+    def uploadpost_sync(self) -> list[str]:
+        """Add a ReelRelay account for each platform connected on Upload-Post. Returns the new names."""
+        from .publishers.base import PublishError
+        from .publishers.uploadpost import STORE, UploadPost, linked
+        saved = self.relay.tokens.load(STORE) or {}
+        if not saved.get("api_key"):
+            raise SetupError("Paste your Upload-Post API key first.")
+        try:
+            found = linked(UploadPost(saved["api_key"]).profile(saved.get("user") or "reelrelay"))
+        except PublishError as e:
+            raise SetupError(str(e)) from None
+        have = {a.platform for a in self.cfg.accounts if a.options.get("via") == "uploadpost"}
+        s = self._settings()
+        added = []
+        for platform in PLATFORMS:
+            if platform in found and platform not in have:
+                info = found[platform]
+                name = self._unique_name(platform, PLATFORM_NAMES[platform])
+                s.setdefault("accounts", []).append({
+                    "name": name, "platform": platform, "schedule": {"mode": "immediate"},
+                    "options": {"via": "uploadpost",
+                                "handle": str(info.get("handle") or info.get("display_name") or "")}})
+                added.append(name)
+        if added:
+            self._save(s)
+            log.info("Added through Upload-Post: %s", ", ".join(added))
+        return added
+
+    def uploadpost_forget(self) -> None:
+        from .publishers.uploadpost import STORE
+        s = self._settings()
+        s["accounts"] = [a for a in s.get("accounts", []) if (a.get("options") or {}).get("via") != "uploadpost"]
+        self._save(s)
+        self.relay.tokens.path(STORE).unlink(missing_ok=True)
 
     # ---- captions ----------------------------------------------------------------------
     def save_captions(self, form: dict[str, Any]) -> None:

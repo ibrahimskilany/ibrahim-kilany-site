@@ -237,3 +237,83 @@ def test_keys_come_from_my_telegram_org(relay, monkeypatch):
     assert body["hash"] == ["abc&123"] and body["app_platform"] == ["desktop"]
     assert "telegram" not in body["app_title"][0].lower() and len(body["app_title"][0]) >= 5
     assert re.fullmatch(r"reelrelay\d{6}", body["app_shortname"][0])
+
+
+@responses.activate
+def test_uploadpost_easy_way(relay, tmp_path):
+    from reelrelay.publishers import make_publisher
+    from reelrelay.publishers.base import NeedsAuth, PublishError
+    from reelrelay.publishers.uploadpost import API, UploadPostPublisher
+
+    w = Wizard(relay)
+    responses.get(f"{API}/uploadposts/me", json={"success": True, "plan": "Basic"})
+    responses.get(f"{API}/uploadposts/users/reelrelay", status=404, json={"success": False, "message": "Not found"})
+    responses.post(f"{API}/uploadposts/users", status=201, json={"success": True})
+    with pytest.raises(SetupError):
+        w.uploadpost_key("short")
+    w.uploadpost_key("  up_key_1234567890  ")
+    assert w.uploadpost_ready()
+    assert responses.calls[0].request.headers["Authorization"] == "Apikey up_key_1234567890"
+    assert json.loads(responses.calls[2].request.body) == {"username": "reelrelay"}
+
+    responses.post(f"{API}/uploadposts/users/generate-jwt", json={"success": True, "access_url": "https://connect.example/x"})
+    assert w.uploadpost_connect_url("http://127.0.0.1:8765/uploadpost/done") == "https://connect.example/x"
+    sent = json.loads(responses.calls[-1].request.body)
+    assert sent["platforms"] == ["youtube", "instagram", "tiktok"] and sent["redirect_url"].endswith("/uploadpost/done")
+
+    responses.get(f"{API}/uploadposts/users/reelrelay", json={"success": True, "profile": {
+        "username": "reelrelay", "social_accounts": {"youtube": {"handle": "@mychan"}, "tiktok": {"handle": "me"},
+                                                     "instagram": None}}})
+    assert w.uploadpost_sync() == ["YouTube", "TikTok"]
+    assert w.uploadpost_sync() == []                       # nothing twice
+    acc = relay.cfg.account("TikTok")
+    assert acc.options["via"] == "uploadpost" and acc.schedule.mode == "immediate"
+    assert w.steps()["accounts"] and w.connected("YouTube")
+
+    pub = make_publisher(acc, relay.tokens)
+    assert isinstance(pub, UploadPostPublisher)
+    pub.poll_every = 0
+    assert pub.check() == "Connected through Upload-Post: me"
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"video-bytes")
+    responses.post(f"{API}/upload", json={"success": True, "request_id": "R1"})
+    responses.get(f"{API}/uploadposts/status", json={"status": "in_progress", "results": []})
+    responses.get(f"{API}/uploadposts/status", json={"status": "completed", "results": [
+        {"platform": "tiktok", "success": True, "post_url": "https://tiktok.com/@me/video/1", "platform_post_id": "1"}]})
+    res = pub.publish(video, "Nice clip #fun", "Nice clip")
+    assert res.url == "https://tiktok.com/@me/video/1" and res.remote_id == "1"
+    up = next(c for c in responses.calls if c.request.url == f"{API}/upload")
+    body = up.request.body
+    for part in (b'name="user"', b"reelrelay", b'name="platform[]"', b"tiktok", b"video-bytes",
+                 b'name="tiktok_title"', b"Nice clip #fun", b"PUBLIC_TO_EVERYONE", b'name="async_upload"'):
+        assert part in body
+
+    responses.replace(responses.POST, f"{API}/upload", json={"success": True, "results": {
+        "tiktok": {"success": False, "error": "Video too short"}}})
+    with pytest.raises(PublishError, match="too short"):
+        pub.publish(video, "x", "x")
+    responses.replace(responses.POST, f"{API}/upload", json={"success": True, "results": {
+        "tiktok": {"success": False, "error": "TikTok token expired, reauth required"}}})
+    with pytest.raises(NeedsAuth):
+        pub.publish(video, "x", "x")
+    responses.replace(responses.POST, f"{API}/upload", status=401, json={"message": "Invalid or expired token"})
+    with pytest.raises(NeedsAuth):
+        pub.publish(video, "x", "x")
+
+    w.uploadpost_forget()
+    assert not w.uploadpost_ready() and not [a for a in relay.cfg.accounts if a.options.get("via")]
+
+
+def test_step_three_offers_the_easy_way(relay, monkeypatch):
+    relay.cfg.dashboard_port = 0
+    w = Wizard(relay)
+    w.save_telegram_keys("1", "0" * 32)
+    w.save_chats(["-1001"])
+    relay.telegram_authorized = True
+    server = start_dashboard(relay, LogBuffer())
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        page = urllib.request.urlopen(base + "/").read().decode()
+        assert "Step 3 of 3" in page and "Upload-Post API key" in page and "your own developer apps" in page
+    finally:
+        server.shutdown()

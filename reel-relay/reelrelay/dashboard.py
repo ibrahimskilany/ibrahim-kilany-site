@@ -35,7 +35,8 @@ PLATFORM = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok"}
 SETUP_ACTIONS = {"tg_keys": "telegram", "tg_webcode": "telegram", "tg_forget": "telegram", "tg_phone": "telegram", "tg_code": "telegram",
                  "tg_password": "telegram", "tg_restart": "telegram", "tg_chats": "groups",
                  "acc_add": "accounts", "acc_remove": "accounts", "acc_schedule": "", "tt_finish": "",
-                 "ig_token": "", "ig_pick": "", "captions": "captions"}
+                 "ig_token": "", "ig_pick": "", "captions": "captions",
+                 "up_key": "accounts", "up_sync": "accounts", "up_forget": "accounts"}
 
 
 class LogBuffer(logging.Handler):
@@ -419,6 +420,7 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
                 f'<span class="chip tag">{esc(tag)}</span><div class="content">'
                 f'<h3>{esc(PLATFORM[a.platform])}</h3>'
                 f'{"" if a.name == PLATFORM[a.platform] else "<p class=sub>" + esc(a.name) + "</p>"}'
+                f'{"<p class=hint>Through Upload-Post" + (" · " + esc(a.options.get("handle")) if a.options.get("handle") else "") + "</p>" if a.options.get("via") == "uploadpost" else ""}'
                 f'<p class="meta">{I_CLOCK}{esc(sched_text(a))}</p>{note_html(a.name)}{extra}'
                 f'<div class="actions">{"".join(acts)}</div></div></article>')
 
@@ -461,6 +463,32 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
         forms = "".join(f'<div class="pf-form" data-pf="{p}">{f}</div>'
                         for p, f in (("youtube", yt), ("instagram", ig), ("tiktok", tt)))
         return f'<div class="picker">{radios}<div class="pf-btns">{btns}</div>{forms}</div>'
+
+    def easy_way() -> str:
+        """Upload-Post: paste one key, then sign in to the platforms on their page."""
+        if not wizard.uploadpost_ready():
+            return (how([
+                'Make an account at <a href="https://app.upload-post.com/" target="_blank" rel="noopener">Upload-Post</a>.',
+                'Open <a href="https://app.upload-post.com/api-keys" target="_blank" rel="noopener">API Keys</a>, create a key and copy it.',
+                'Paste it below.'])
+                + '<p class="hint">Free plan: 10 videos a month, YouTube and Instagram only. For TikTok and '
+                  'unlimited videos, their Basic plan is $24 a month. You pay Upload-Post, not ReelRelay.</p>'
+                + form("up_key", field("key", "Upload-Post API key", kind="password",
+                                       extra='autocomplete="off" spellcheck="false"'), "Next", I_PLAY))
+        linked_now = [a for a in relay.cfg.accounts if a.options.get("via") == "uploadpost"]
+        names = ", ".join(PLATFORM[a.platform] for a in linked_now)
+        lead = (f'<p class="hint">Connected: <b>{esc(names)}</b>. Add more the same way.</p>' if linked_now else
+                '<p class="hint">Now sign in to YouTube, Instagram and/or TikTok on Upload-Post\'s page. '
+                'It brings you back here when you are done.</p>')
+        return (lead + '<div class="actions">'
+                f'<a class="pill solid" href="/connect/uploadpost">{I_PLAY}Sign in to your accounts</a>'
+                + button("up_sync", "I've signed in", I_CHECK, "small")
+                + button("up_forget", "Use another key", "", "small dark") + "</div>")
+
+    def where_to_post() -> str:
+        return (easy_way()
+                + '<details class="more"><summary>Or: your own developer apps (free, more steps)</summary>'
+                + platform_picker() + "</details>")
 
     def group_picker() -> str:
         chosen = {int(c) for c in relay.cfg.telegram.chats if str(c).lstrip("-").isdigit()}
@@ -532,8 +560,9 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
                 note_html(a.name) + extra + f'<div class="actions">{"".join(acts)}{remove}</div>',
                 "accounts", f"g-{a.platform}")
         else:
-            n, title, sub, body, key, mood = (3, "Where should videos go?", "Pick one to start. You can add more later.",
-                                              platform_picker(), "accounts", "g-grass")
+            n, title, sub, body, key, mood = (3, "Where should videos go?",
+                                              "The easy way: one key from Upload-Post, then sign in.",
+                                              where_to_post(), "accounts", "g-grass")
         dots = "".join(f'<span class="{"on" if i <= n else ""}"></span>' for i in (1, 2, 3))
         return (f'<header class="top" id="home"><div><div class="eyebrow">ReelRelay · Step {n} of 3</div>'
                 f'<h1>{esc(title)}</h1></div></header><div class="steps">{dots}</div>'
@@ -571,7 +600,7 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
         return section("settings", "Settings", "Everything else, tucked away.",
                        '<div class="panel g-dusk" id="addpanel"><div class="art"></div>'
                        + note_html("accounts")
-                       + item("Add another account", platform_picker())
+                       + item("Add another account", where_to_post())
                        + item("Telegram groups to watch", group_picker())
                        + item("Captions", captions)
                        + item("Post a video from this device", add_video)
@@ -774,6 +803,21 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
                     except SetupError as e:
                         wizard.flash(name, False, str(e))
                 return self._go("/#accounts")
+            if url.path == "/connect/uploadpost":
+                try:
+                    port = self.server.server_address[1]
+                    return self._go(wizard.uploadpost_connect_url(f"http://127.0.0.1:{port}/uploadpost/done"))
+                except SetupError as e:
+                    wizard.flash("accounts", False, str(e))
+                    return self._go("/")
+            if url.path == "/uploadpost/done":
+                try:
+                    added = wizard.uploadpost_sync()
+                    if added:
+                        wizard.flash("accounts", True, f"Added {', '.join(added)}.")
+                except SetupError as e:
+                    wizard.flash("accounts", False, str(e))
+                return self._go("/")
             if url.path == "/connect/tiktok":
                 try:
                     return self._go(wizard.tiktok_start(q.get("account", "")))
@@ -850,6 +894,14 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
                 wizard.instagram_token(g("account"), g("token"))
             elif action == "ig_pick":
                 wizard.instagram_pick(g("account"), g("ig"), g("username"))
+            elif action == "up_key":
+                wizard.uploadpost_key(g("key"))
+            elif action == "up_sync":
+                added = wizard.uploadpost_sync()
+                wizard.flash("accounts", bool(added), f"Added {', '.join(added)}." if added else
+                             "No new accounts found. Sign in on Upload-Post's page first.")
+            elif action == "up_forget":
+                wizard.uploadpost_forget()
             elif action == "captions":
                 wizard.save_captions(f)
                 wizard.flash("captions", True, "Saved. Applies to the next posts.")

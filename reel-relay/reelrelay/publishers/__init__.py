@@ -5,6 +5,7 @@ from ..tokens import TokenStore
 from .base import NeedsAuth, PermanentError, PublishError, PublishResult, Publisher
 from .instagram import InstagramPublisher
 from .tiktok import TikTokPublisher
+from .uploadpost import UploadPostPublisher
 from .youtube import YouTubePublisher
 
 REGISTRY: dict[str, type[Publisher]] = {
@@ -15,6 +16,8 @@ REGISTRY: dict[str, type[Publisher]] = {
 
 
 def make_publisher(account: Account, tokens: TokenStore) -> Publisher:
+    if account.options.get("via") == "uploadpost":
+        return UploadPostPublisher(account, tokens)
     return REGISTRY[account.platform](account, tokens)
 
 
