@@ -37,7 +37,7 @@ b,strong{font-weight:500}
 .hd{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;padding:14px var(--g);background:linear-gradient(#fff 60%,rgba(255,255,255,0))}
 .hd a{font:500 14px/1 var(--f);text-transform:uppercase}
 .hd a+a{font-size:13px}
-.hd a:first-child{position:relative;padding-left:30px}.hd .em{position:absolute;left:0;top:-6px;height:24px;width:auto}
+.hd .emc{position:absolute;left:50%;top:9px;transform:translateX(-50%)}.hd .emc img{height:36px;width:auto}
 
 main{padding:70px var(--g) 140px}
 h1{font:500 clamp(40px,6vw,88px)/.92 var(--f);letter-spacing:-.05em;margin:18px 0 0}
@@ -121,7 +121,7 @@ h1{text-transform:uppercase}
 </style>
 </head>
 <body>
-<header class="hd"><a href="index.html#home"><img class="em" src="img/emblem.png" alt="" width="68" height="78">Ibrahim Kilany</a><a href="index.html#home">← Back to home</a></header>
+<header class="hd"><a href="index.html#home">Ibrahim Kilany</a><a class="emc" href="index.html#home" aria-label="Home"><img src="img/emblem.png" alt="" width="95" height="108"></a><a href="index.html#home">← Back to home</a></header>
 
 <main>
   <div class="row lbl"><span>(Resume) — Curriculum vitae</span><span>’26 — ’27</span></div>
