@@ -46,6 +46,7 @@ figure{margin:0}
 .hd{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;padding:14px var(--g);pointer-events:none;color:#fff;mix-blend-mode:difference}
 .hd a,.hd button{pointer-events:auto}
 .logo{font:500 14px/1 var(--f);text-transform:uppercase;letter-spacing:0}
+.logo{position:relative;padding-left:30px}.logo .em{position:absolute;left:0;top:-6px;height:24px;width:auto}
 .tag{font:500 12px/1.15 var(--f);text-transform:uppercase;text-align:right;letter-spacing:0}
 .tag span{display:block}
 .coord{position:fixed;top:58px;z-index:20;font:500 10px/1 var(--f);font-variant-numeric:tabular-nums;color:#000}
@@ -228,7 +229,7 @@ footer.sf{margin-top:120px;display:flex;justify-content:space-between;font:500 1
 }
 @media(max-width:560px){
  .tag{font-size:10px}.clock{display:none}
- .tag span:not(:last-child){display:none}.logo{white-space:nowrap;font-size:13px}.coord{top:40px}
+ .tag span:not(:last-child){display:none}.logo{white-space:nowrap;font-size:13px}.logo{padding-left:25px}.logo .em{height:20px;top:-4px}.coord{top:40px}
  .nx{grid-template-columns:minmax(0,1fr);gap:20px}.next h2{overflow-wrap:break-word}
  .two{grid-template-columns:minmax(0,1fr)}
  .menu{padding:0 12px}
@@ -364,7 +365,7 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:
 <div id="loader"><span class="n">Ibrahim Said Kilany</span><span class="c" id="lc">000</span></div>
 
 <header class="hd">
-  <a class="logo" href="#home">Ibrahim Kilany</a>
+  <a class="logo" href="#home"><img class="em" src="img/emblem.png" alt="" width="68" height="78">Ibrahim Kilany</a>
   <div class="tag"><span>Brand identities, systems &amp; stories.</span><span>Brand identity · Art direction · Packaging</span><span>New Cairo → Worldwide</span></div>
   <a class="back" href="#home">← Back to home</a>
 </header>
