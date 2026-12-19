@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ibrahim Said Kilany — Brand designer &amp; art director</title>
 <meta name="description" content="Portfolio of Ibrahim Said Kilany, brand designer and art director in New Cairo, Egypt. Brand identities, systems and stories for clients in Egypt, KSA and the UAE.">
+<link rel="canonical" href="https://ibrahimskilany.github.io/ibrahim-kilany-site/">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32-dark.png?v=2" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -15,6 +16,7 @@
 <meta property="og:image" content="https://ibrahimskilany.github.io/ibrahim-kilany-site/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ibrahimskilany.github.io/ibrahim-kilany-site/#website","url":"https://ibrahimskilany.github.io/ibrahim-kilany-site/","name":"Ibrahim Said Kilany","inLanguage":"en","publisher":{"@id":"https://ibrahimskilany.github.io/ibrahim-kilany-site/#person"}},{"@type":"ProfilePage","@id":"https://ibrahimskilany.github.io/ibrahim-kilany-site/#profile","url":"https://ibrahimskilany.github.io/ibrahim-kilany-site/","name":"Ibrahim Said Kilany — Brand designer & art director","isPartOf":{"@id":"https://ibrahimskilany.github.io/ibrahim-kilany-site/#website"},"mainEntity":{"@id":"https://ibrahimskilany.github.io/ibrahim-kilany-site/#person"}},{"@type":"Person","@id":"https://ibrahimskilany.github.io/ibrahim-kilany-site/#person","name":"Ibrahim Said Kilany","alternateName":"Ibrahim Kilany","url":"https://ibrahimskilany.github.io/ibrahim-kilany-site/","image":"https://ibrahimskilany.github.io/ibrahim-kilany-site/apple-touch-icon.png","jobTitle":"Brand designer and art director","description":"Brand designer and art director in New Cairo, Egypt, working on brand identity systems, brand strategy and packaging for clients in Egypt, Saudi Arabia and the UAE.","address":{"@type":"PostalAddress","addressLocality":"New Cairo","addressCountry":"EG"},"alumniOf":{"@type":"CollegeOrUniversity","name":"The American University in Cairo"},"worksFor":{"@type":"Organization","name":"TGP International"},"knowsAbout":["Brand identity design","Brand strategy","Logo design","Packaging design","Typography","Editorial design","Arabic and English bilingual branding"],"sameAs":["https://www.linkedin.com/in/ibrahim-kilany/","https://www.instagram.com/ibrahims.kilany/"]}]}</script>
 <meta name="claude:search" content="Portfolio website of a brand designer and art director. Visitors drag around an endless white grid of project images, open each project's case study, browse a work list, read about the designer, fill in a project brief, read a resume and find contact details. Minimal Swiss style in black Helvetica on white with crop marks, coordinates and a floating bottom menu.">
 <style>
 /* Portfolio typeface: Helvetica Neue (Bold / Medium / Light), as used in the PDF portfolio.
@@ -33,6 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 img{display:block;max-width:100%}
 figure{margin:0}
 .u{text-transform:uppercase}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .b,b,strong{font-weight:500}.m{font-weight:500}
 .mute{color:var(--mute)}
 :focus-visible{outline:2px solid #000;outline-offset:3px}
@@ -64,7 +67,7 @@ body:not(.on-index) .back{display:block}
 /* ---------- menu ---------- */
 .dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(600px,calc(100% - 24px))}
 .menu{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,24px);background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 6px 30px rgba(0,0,0,.08);padding:0 18px;min-height:46px;width:max-content;max-width:100%;margin:0 auto;overflow-x:auto;scrollbar-width:none}
-.menu button{display:flex;align-items:center;gap:4px;font:500 12px/1 var(--f);text-transform:uppercase;letter-spacing:0;min-height:44px;white-space:nowrap}
+.menu button,.menu .mj{display:flex;align-items:center;gap:4px;font:500 12px/1 var(--f);text-transform:uppercase;letter-spacing:0;min-height:44px;white-space:nowrap}
 .menu sup{flex:none;font-size:8px;color:var(--mute);font-weight:500;align-self:flex-start;margin-top:12px}
 .menu button.on:before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:#000}
 .clock{font:500 12px/1 var(--f);color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -354,6 +357,7 @@ body.on-index #speed{right:calc(var(--g) + 62px)}
 .as-note .lic{font:500 10px/1.5 var(--f);text-transform:uppercase;color:var(--mute);text-align:right}
 @media(max-width:900px){.as-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.as-how{grid-template-columns:minmax(0,1fr)}.as-g{grid-template-columns:minmax(0,1fr);gap:34px}.as-note{grid-template-columns:minmax(0,1fr)}.as-note .lic{text-align:left}.menu sup{display:none}}
+@media(max-width:430px){.menu .mj{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:19;pointer-events:none;background:linear-gradient(rgba(255,255,255,.7) 0,rgba(255,255,255,.6) 35%,rgba(255,255,255,.35) 65%,rgba(255,255,255,0) 100%)}
 @media(max-width:560px){body:before{height:84px;background:linear-gradient(rgba(255,255,255,.94) 0,rgba(255,255,255,.88) 55%,rgba(255,255,255,0) 100%)}}
@@ -378,7 +382,7 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:
 <div class="foot" id="speed">Speed <b>00.0</b></div>
 
 <!-- INDEX -->
-<main id="index" class="view" aria-label="Home: project grid, drag to explore"><div id="lines"></div><div id="tiles"></div></main>
+<main id="index" class="view" aria-label="Home: project grid, drag to explore"><h1 class="vh">Ibrahim Said Kilany — brand designer and art director in New Cairo, Egypt</h1><div id="lines"></div><div id="tiles"></div></main>
 
 <!-- WORK -->
 <section id="work" class="view page">
@@ -509,6 +513,7 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:
         <dd>Aimstyle, UAE<small>Art Director · 04/2026 – 09/2026</small></dd>
         <dd>7th Avenue, KSA<small>Design Management Partner · 11/2022 – 04/2026</small></dd>
         <dd><a class="lk" href="resume.html">Full resume →</a></dd>
+        <dd><a class="lk" href="journal/">Journal: notes on brand design →</a></dd>
         <dt>Based in</dt>
         <dd>New Cairo, Egypt → Worldwide</dd>
       </dl>
@@ -541,6 +546,7 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:
     <button data-go="brief"><sup>04</sup>Brief</button>
     <button data-go="assets"><sup>05</sup>Assets</button>
     <button data-go="contact"><sup>06</sup>Contact</button>
+    <a class="mj" href="journal/"><sup>07</sup>Journal</a>
     <span class="clock" id="clock">CAI --:-- --</span>
   </div>
 </nav>

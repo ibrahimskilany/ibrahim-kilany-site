@@ -1,0 +1,47 @@
+# Ibrahim Said Kilany
+
+> Ibrahim Said Kilany is a brand designer and art director based in New Cairo, Egypt. He designs brand identity systems, brand strategy, packaging and bilingual Arabic–English identities for clients in Egypt, Saudi Arabia and the UAE. He studied graphic design (BA, minor in architectural design) at the American University in Cairo.
+
+Currently Senior Brand Designer / Art Director at TGP International. Open to projects and roles. Contact: the brief form at https://ibrahimskilany.github.io/ibrahim-kilany-site/#brief, or LinkedIn https://www.linkedin.com/in/ibrahim-kilany/.
+
+## Main pages
+
+- [Portfolio home](https://ibrahimskilany.github.io/ibrahim-kilany-site/): interactive grid of all projects, about and contact
+- [Work](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/): list of selected projects with a plain page for each case study
+- [Resume](https://ibrahimskilany.github.io/ibrahim-kilany-site/resume.html): experience, education and skills; PDF at https://ibrahimskilany.github.io/ibrahim-kilany-site/resume.pdf
+- [Journal](https://ibrahimskilany.github.io/ibrahim-kilany-site/journal/): articles on brand design
+
+## Journal
+
+- [How to design a bilingual Arabic–English brand identity](https://ibrahimskilany.github.io/ibrahim-kilany-site/journal/bilingual-arabic-english-brand-identity/): A working method for identities that have to read as one brand in Arabic and in English: pick the lead script, match the proportions that matter, keep each script true to itself, and test both in real use.
+
+## Case studies
+
+- [SRD](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/srd/): Brand strategy, Visual identity, Corporate communications; Egypt 2026
+- [Nuvé](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/nuve/): Brand strategy, Brand identity, Visual language, Packaging & applications; UAE 2026
+- [Tibia Developments](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/tibia/): Brand positioning, Visual identity, Naming strategy; Egypt 2025
+- [Al-Wiaam](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/al-wiaam/): Brand strategy, Brand identity, Editorial layouts; KSA 2025
+- [Tamaya](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/tamaya/): Brand identity system, Brand strategy, Visual language; Egypt 2025
+- [7th Avenue](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/7th-avenue/): Brand strategy, Visual identity; KSA 2024
+- [Investor Eye](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/investor-eye/): Corporate rebranding, Visual identity, Communication strategy; KSA 2024
+- [Siltr](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/siltr/): Brand identity system, Brand strategy, Packaging design, Visual language; KSA / UAE 2024
+- [Mawan](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/mawan/): Brand identity, Visual system, Marketing collateral; KSA 2024
+- [Stefano Cusine](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/stefano-cusine/): Company profile, Editorial design, Art direction; KSA 2024
+- [OSOS & Eamar](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/osos-eamar/): Company profile, Editorial design; KSA 2024
+- [VEVA Financial Technology](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/veva/): Brand proposal, Presentation design; KSA 2024
+- [Fate’](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/fate/): Brand identity system, Brand strategy, Packaging design, Visual language; KSA / UAE 2023
+- [Void](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/void/): Brand identity system, Brand strategy, Packaging design, Visual language; KSA 2023
+- [Ada](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/ada/): Brand identity system, Brand strategy, Packaging design, Visual language; Egypt 2023
+- [Al Shawaf International](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/al-shawaf/): B2B collateral, Global strategy, Company profile; KSA 2023
+- [Atheel](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/atheel/): Brand identity system, Brand strategy, Packaging design, Visual language; KSA / UAE 2023
+- [Igarak](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/igarak/): App identity, Visual system, Marketing collateral; Egypt / KSA / UAE 2023
+- [Unicorp](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/unicorp/): Corporate brand identity, Visual identity system, Brand applications; KSA / UAE 2023
+- [Aseer — Proposal](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/aseer-proposal/): Brand identity, Visual language, Editorial design; KSA 2023
+- [Guardian Industries](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/guardian-industries/): Company profile, Bilingual editorial design; KSA 2023
+- [Lavendery](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/lavendery/): Company profile, Editorial design; KSA 2023
+- [Alhajaj](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/alhajaj/): Company profile, Bilingual editorial design, Infographics; KSA 2023
+- [Joodah](https://ibrahimskilany.github.io/ibrahim-kilany-site/work/joodah/): Brand identity, Packaging design, Visual language, Brand applications; KSA 2022
+
+## Optional
+
+- [Free InDesign plug-ins](https://ibrahimskilany.github.io/ibrahim-kilany-site/#assets): 23 free Adobe InDesign plug-ins for layout, print, type and colour
