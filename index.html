@@ -40,7 +40,8 @@ figure{margin:0}
 /* ---------- loader ---------- */
 #loader{position:fixed;inset:0;z-index:50;background:#fff;display:flex;align-items:center;padding:0 var(--g);transition:opacity .6s}
 #loader .n{font:500 14px/1 var(--f);text-transform:uppercase;letter-spacing:0}
-#loader .c{position:absolute;left:50%;top:50%;transform:translate(-100%,-50%);text-align:right;font:500 14px/1 var(--f);font-variant-numeric:tabular-nums}
+#loader .lg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:48px;width:auto}
+#loader .c{position:absolute;right:var(--g);top:50%;transform:translateY(-50%);text-align:right;font:500 14px/1 var(--f);font-variant-numeric:tabular-nums}
 #loader.out{opacity:0;pointer-events:none}
 
 /* ---------- chrome ---------- */
@@ -363,7 +364,7 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:
 <body class="on-index">
 
 <div id="cur" aria-hidden="true"><div class="d"><span></span></div></div>
-<div id="loader"><span class="n">Ibrahim Said Kilany</span><span class="c" id="lc">000</span></div>
+<div id="loader"><span class="n">Ibrahim Said Kilany</span><img class="lg" src="img/emblem.png" alt="" width="95" height="108"><span class="c" id="lc">000</span></div>
 
 <header class="hd">
   <a class="logo" href="#home">Ibrahim Kilany</a>
