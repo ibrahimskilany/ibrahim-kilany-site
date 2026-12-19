@@ -29,6 +29,7 @@ from .wizard import SetupError, Wizard
 
 log = logging.getLogger("reelrelay.dashboard")
 MAX_UPLOAD = 1024 * 1024 * 1024  # 1 GB
+QUIT_HOOK = None   # set by the desktop app: adds "Quit ReelRelay" to Settings
 
 PLATFORM = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok"}
 # dashboard action -> where its message shows ("" = on the account's own card)
@@ -240,6 +241,8 @@ document.addEventListener('submit',async e=>{
   const fd=new FormData(f); if(f.id==='addform'&&thumbBlob) fd.append('thumb',thumbBlob,'thumb.jpg');
   f.querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.add('wait')});
   try{const r=await fetch(f.action,{method:'POST',body:fd});
+      if(f.action.endsWith('/quit')){document.body.innerHTML='<p class="foot" style="padding:60px 24px;font-size:18px">'
+        +'ReelRelay has stopped. You can close this window.</p>';return}
       if(!r.ok) alert((await r.text()).replace(/<[^>]+>/g,'').trim());}
   catch(err){alert('Could not reach ReelRelay. Is it still running?')}
   busy=false; thumbBlob=null;
@@ -568,7 +571,9 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
                 f'<h1>{esc(title)}</h1></div></header><div class="steps">{dots}</div>'
                 f'<section id="setup"><div class="panel big {mood}"><div class="art"></div>'
                 f'<p class="sub">{esc(sub)}</p>{note_html(key) if key else ""}{body}</div></section>'
-                f'<p class="foot">Do this once. After that, ReelRelay works by itself.</p>')
+                f'<p class="foot">Do this once. After that, ReelRelay works by itself.</p>'
+                + (f'<div class="actions" style="margin:14px var(--pad)">'
+                   f'{button("quit", "Quit ReelRelay", "", "small dark")}</div>' if QUIT_HOOK else ""))
 
     def settings_section() -> str:
         cap = relay.cfg.captions
@@ -606,6 +611,10 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
                        + item("Post a video from this device", add_video)
                        + item("Telegram", tg)
                        + item("Activity log", f'<pre class="logpre">{log_lines}</pre>')
+                       + (item("Quit ReelRelay", '<p class="hint">Closing the window keeps ReelRelay posting in the '
+                               'background. Quit stops it until you open it again.</p><div class="actions">'
+                               + button("quit", "Quit ReelRelay", "", "small dark") + "</div>")
+                          if QUIT_HOOK else "")
                        + f'<p class="hint">Times are {esc(tzone().key)}.</p></div>')
 
     def live() -> str:
@@ -921,6 +930,10 @@ def make_handler(relay: Relay, logs: LogBuffer, csrf: str):
             if not hmac.compare_digest(str(form.get("csrf", "")), csrf):
                 return self._send("This page is out of date. Reload it and try again.", 403)
             action = self.path.strip("/")
+            if action == "quit" and QUIT_HOOK:
+                self._send("ReelRelay has stopped. You can close this window.")
+                threading.Timer(0.5, QUIT_HOOK).start()
+                return
             try:
                 if action == "pause":
                     relay.paused.set()

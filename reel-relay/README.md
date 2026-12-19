@@ -15,13 +15,23 @@ You control everything from a dashboard in your browser at **http://127.0.0.1:87
 
 ## Install
 
-### Windows
+### Windows (desktop app)
+1. Run **`ReelRelay-Setup-1.2.exe`**. No administrator rights are needed.
+   Windows may say "Windows protected your PC" because the app isn't from a known publisher: press **More info → Run anyway**.
+2. Keep the ticks on **Desktop shortcut** and **Start with Windows** (so it keeps posting after a restart) and press **Install**.
+3. ReelRelay opens in its own window and walks you through setup.
+
+Closing the window does **not** stop ReelRelay: it keeps watching your groups and posting in the background. Open it again from the desktop or Start menu. To stop it completely, use **Settings → Quit ReelRelay**. Uninstall it from Windows **Settings → Apps**; you're asked whether to keep your settings and logins.
+
+There is also **`ReelRelay-1.2-portable.zip`**: unzip it anywhere and double-click `ReelRelay.exe`, no installing. Your settings and logins are kept in `%LOCALAPPDATA%\ReelRelay` either way.
+
+<details><summary>Alternative: run it from the source code with your own Python</summary>
+
 1. Install **Python** from https://www.python.org/downloads/ and tick **"Add python.exe to PATH"** in the installer.
 2. On GitHub, press **Code → Download ZIP** and extract it anywhere (for example `Documents\ReelRelay`).
 3. Open the extracted folder, then `reel-relay\windows`, and double-click **`setup.bat`**.
-   It installs everything and opens the dashboard.
-
-Next time, double-click **`windows\start.bat`**. To start ReelRelay automatically in the background whenever you sign in to Windows, double-click **`windows\autostart-on.bat`** (undo with `autostart-off.bat`).
+   Next time, double-click **`windows\start.bat`**. `windows\autostart-on.bat` starts it in the background whenever you sign in (undo with `autostart-off.bat`).
+</details>
 
 ### Android (app)
 1. Copy **`ReelRelay-1.2.apk`** to the phone and tap it.

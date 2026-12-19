@@ -69,3 +69,21 @@ def test_page_pause_upload_and_csrf(running, tmp_path, monkeypatch):
     assert relay.db.get_post(pid).status == "skipped"
     assert post(base + "/retry", {"csrf": csrf, "id": pid}) == 303
     assert relay.db.get_post(pid).status == "pending"
+
+
+def test_quit_only_in_desktop_app(running, monkeypatch):
+    import reelrelay.dashboard as dash
+    relay, base = running
+    monkeypatch.setattr("reelrelay.wizard.Wizard.complete", lambda self: True)
+    html = urllib.request.urlopen(base + "/").read().decode()
+    csrf = re.search(r'name="csrf" value="([^"]+)"', html).group(1)
+    assert "Quit ReelRelay" not in html
+    assert post(base + "/quit", {"csrf": csrf}) == 404
+    quits = []
+    monkeypatch.setattr(dash, "QUIT_HOOK", lambda: quits.append(1))
+    assert "Quit ReelRelay" in urllib.request.urlopen(base + "/").read().decode()
+    assert post(base + "/quit", {"csrf": "bad"}) == 403
+    assert post(base + "/quit", {"csrf": csrf}) == 200
+    import time
+    time.sleep(0.8)
+    assert quits == [1]
