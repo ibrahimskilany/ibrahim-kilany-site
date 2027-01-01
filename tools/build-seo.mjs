@@ -105,7 +105,7 @@ const PERSON = { "@type": "Person", "@id": BASE + "#person", name: NAME, url: BA
 const CSSV = createHash("sha1").update(fs.readFileSync(path.join(ROOT, "site.css"))).digest("hex").slice(0, 8);
 
 // The same floating menu as the homepage.
-const MENU = [["home", "#home", "Home", "الرئيسية"], ["work", "work/", "Work", "الأعمال"], ["about", "#about", "About", "نبذة"], ["brief", "#brief", "Brief", "البريف"], ["plugins", "plugins/", "Assets", "ملفات"], ["contact", "#contact", "Contact", "تواصل"], ["journal", "journal/", "Journal", "المدونة"]];
+const MENU = [["home", "#home", "Home", "الرئيسية"], ["work", "work/", "Work", "الأعمال"], ["about", "#about", "About", "نبذة"], ["brief", "#brief", "Brief", "البريف"], ["plugins", "#assets", "Assets", "ملفات"], ["contact", "#contact", "Contact", "تواصل"], ["journal", "journal/", "Journal", "المدونة"]];
 const dock = (up, lang, cur) => `<nav class="dock" aria-label="${lang === "ar" ? "القائمة" : "Main"}">${MENU.map(([k, href, en, ar], n) =>
   `<a href="${up}${k === "journal" ? T[lang].base : href}"${k === cur ? ' aria-current="page"' : ""}><sup>0${n + 1}</sup>${lang === "ar" ? ar : en}</a>`).join("")}<span class="clock" id="clock">CAI --:-- --</span></nav>
 <script>{const c=()=>{try{document.getElementById("clock").textContent="CAI "+new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date())}catch(e){}};c();setInterval(c,15000)}</script>`;
