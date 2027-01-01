@@ -111,7 +111,7 @@ const dock = (up, lang, cur) => `<nav class="dock" aria-label="${lang === "ar" ?
   `<a href="${up}${k === "journal" ? T[lang].base : href}"${k === cur ? ' aria-current="page"' : ""}><sup>0${n + 1}</sup>${lang === "ar" ? ar : en}</a>`).join("")}<span class="clock" id="clock">CAI --:-- --</span></nav>
 <script>{const c=()=>{try{document.getElementById("clock").textContent="CAI "+new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date())}catch(e){}};c();setInterval(c,15000);const d=document.querySelector(".dock"),a=d.querySelector("[aria-current]");if(a){const r=d.getBoundingClientRect(),o=a.getBoundingClientRect();d.scrollLeft+=o.left+o.width/2-r.left-r.width/2}}</script>`;
 
-function head({ title, desc, url, depth, image = BASE + "img/og.jpg", type = "website", extra = "", lang = "en", alts = null, cur = "", meta = "" }) {
+function head({ title, desc, url, depth, image = BASE + "img/share-card.jpg", type = "website", extra = "", lang = "en", alts = null, cur = "", meta = "" }) {
   const t = T[lang];
   const alt = alts ? Object.entries({ ...alts, "x-default": alts.en }).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">\n`).join("") : "";
   const up = "../".repeat(depth);
@@ -250,7 +250,7 @@ ${foot(d, lang)}`);
     const cites = [...body.matchAll(/<li id="s\d+">.*?href="([^"]+)"/g)].map(m => m[1]);
     const schema = { "@context": "https://schema.org", "@graph": [
       { "@type": "BlogPosting", "@id": link + "#article", headline: x.title, description: x.desc, datePublished: published, dateModified: modified, inLanguage: lang,
-        mainEntityOfPage: link, image: BASE + "img/og.jpg", author: { ...PERSON, jobTitle: "Brand designer and art director" }, publisher: PERSON, keywords: x.keywords, citation: cites.length ? cites : undefined,
+        mainEntityOfPage: link, image: BASE + "img/share-card.jpg", author: { ...PERSON, jobTitle: "Brand designer and art director" }, publisher: PERSON, keywords: x.keywords, citation: cites.length ? cites : undefined,
         translationOfWork: lang === "ar" ? { "@id": `${BASE}${T.en.base}${a.slug}/#article` } : undefined },
       { "@type": "BreadcrumbList", itemListElement: [[t.home, BASE], [t.journal, url], [x.title, link]].map(([name, item], k) => ({ "@type": "ListItem", position: k + 1, name, item })) },
     ] };
