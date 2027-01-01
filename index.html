@@ -875,7 +875,7 @@ const money=v=>"$"+Number(v).toLocaleString("en-US")+(v>=50000?"+":"");
 bud.addEventListener("input",()=>bv.textContent=money(bud.value));
 const val=id=>$("#"+id).value.trim();
 const pick=id=>[...document.querySelectorAll(`[name=${id}]:checked`)].map(i=>i.value).join(", ");
-const KEY="ik-brief",INBOX="i_skilany@aucegypt.edu",SENDER="";/* web app address of tools/brief-mailer.gs */let sending=false;
+const KEY="ik-brief",INBOX="i_skilany@aucegypt.edu",FORMKEY="d793f55d-53af-435b-80c0-d460d8478c45";/* Web3Forms access key: public by design, only emails INBOX */let sending=false;
 const form=$("#bform");
 try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");Object.entries(d).forEach(([k,v])=>{const el=document.getElementById(k);if(!el)return;if(el.type==="checkbox"||el.type==="radio")el.checked=v;else el.value=v});bv.textContent=money(bud.value)}catch(e){}
 form.addEventListener("input",()=>{try{const d={};form.querySelectorAll("input,textarea,select").forEach(el=>{if(!el.id)return;d[el.id]=el.type==="checkbox"||el.type==="radio"?el.checked:el.value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}});
@@ -893,11 +893,13 @@ form.addEventListener("submit",async e=>{
   if($("#b-hp").value)return; /* bot */
   const btn=$("#bsend");sending=true;btn.textContent="Sending…";btn.disabled=true;
   let ok=false;
-  if(SENDER)try{
+  try{
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
-    /* plain text body: the browser then needs no preflight, which Apps Script can't answer */
-    const r=await fetch(SENDER,{method:"POST",body:JSON.stringify({rows}),signal:ctl.signal});
-    const j=await r.json().catch(()=>({}));clearTimeout(tm);ok=r.ok&&j.ok===true;
+    const body={access_key:FORMKEY,subject:"New project brief — "+val("b-company"),from_name:"Website brief"};
+    /* lower-case name and email: the service uses them for the sender and Reply */
+    rows.forEach(([k,v])=>body[k==="Name"||k==="Email"?k.toLowerCase():k]=v);
+    const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body),signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));clearTimeout(tm);ok=r.ok&&j.success===true;
   }catch(err){ok=false}
   sending=false;btn.textContent="Send brief";btn.disabled=false;
   $("#d-sent").hidden=!ok;if(ok&&typeof SFX!=="undefined")SFX.chime();if(ok&&window.IKT)IKT("brief-sent");$("#d-manual").hidden=ok;$("#bmail").hidden=ok;
