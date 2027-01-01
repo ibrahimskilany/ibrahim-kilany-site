@@ -66,7 +66,7 @@ body:not(.on-index) .back{display:block}
 
 /* ---------- menu ---------- */
 .dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(600px,calc(100% - 24px))}
-.menu{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,24px);background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 6px 30px rgba(0,0,0,.08);padding:0 18px;min-height:46px;width:max-content;max-width:100%;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.menu{display:flex;align-items:center;justify-content:center;gap:14px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 6px 30px rgba(0,0,0,.08);padding:0 18px;min-height:46px;position:relative;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
 .menu button,.menu .mj{display:flex;align-items:center;gap:4px;font:500 12px/1 var(--f);text-transform:uppercase;letter-spacing:0;min-height:44px;white-space:nowrap}
 .menu sup{flex:none;font-size:8px;color:var(--mute);font-weight:500;align-self:flex-start;margin-top:12px}
 .menu button.on:before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:#000}
@@ -232,8 +232,9 @@ footer.sf{margin-top:120px;display:flex;justify-content:space-between;font:500 1
  .nx{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
  #peek,#peekn{display:none}
 }
+@media(max-width:820px){.clock{display:none}}
 @media(max-width:560px){
- .tag{font-size:10px}.clock{display:none}
+ .tag{font-size:10px}
  .tag span:not(:last-child){display:none}.logo{white-space:nowrap;font-size:13px}#loader .c{left:auto;right:var(--g);transform:translateY(-50%)}.coord{top:40px}
  .nx{grid-template-columns:minmax(0,1fr);gap:20px}.next h2{overflow-wrap:break-word}
  .two{grid-template-columns:minmax(0,1fr)}

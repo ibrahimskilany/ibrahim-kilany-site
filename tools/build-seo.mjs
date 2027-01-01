@@ -5,6 +5,7 @@
 // Article text lives in tools/articles/<en|ar>/<slug>.html; {{root}} stands for the site root.
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 // Change this one line if the site moves to its own domain.
@@ -100,10 +101,14 @@ const clip = (s, n = 155) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(" ", 
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
 const PERSON = { "@type": "Person", "@id": BASE + "#person", name: NAME, url: BASE };
 
+// The version changes with the file, so browsers never pair a new page with an old saved stylesheet.
+const CSSV = createHash("sha1").update(fs.readFileSync(path.join(ROOT, "site.css"))).digest("hex").slice(0, 8);
+
 // The same floating menu as the homepage.
 const MENU = [["home", "#home", "Home", "الرئيسية"], ["work", "work/", "Work", "الأعمال"], ["about", "#about", "About", "نبذة"], ["brief", "#brief", "Brief", "البريف"], ["plugins", "plugins/", "Assets", "ملفات"], ["contact", "#contact", "Contact", "تواصل"], ["journal", "journal/", "Journal", "المدونة"]];
 const dock = (up, lang, cur) => `<nav class="dock" aria-label="${lang === "ar" ? "القائمة" : "Main"}">${MENU.map(([k, href, en, ar], n) =>
-  `<a href="${up}${k === "journal" ? T[lang].base : href}"${k === cur ? ' aria-current="page"' : ""}><sup>0${n + 1}</sup>${lang === "ar" ? ar : en}</a>`).join("")}</nav>`;
+  `<a href="${up}${k === "journal" ? T[lang].base : href}"${k === cur ? ' aria-current="page"' : ""}><sup>0${n + 1}</sup>${lang === "ar" ? ar : en}</a>`).join("")}<span class="clock" id="clock">CAI --:-- --</span></nav>
+<script>{const c=()=>{try{document.getElementById("clock").textContent="CAI "+new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date())}catch(e){}};c();setInterval(c,15000)}</script>`;
 
 function head({ title, desc, url, depth, image = BASE + "img/og.jpg", type = "website", extra = "", lang = "en", alts = null, cur = "", meta = "" }) {
   const t = T[lang];
@@ -128,7 +133,7 @@ ${alt}<link rel="icon" type="image/png" sizes="48x48" href="${up}icon-square-48.
 <meta property="og:image" content="${image}">
 <meta property="og:locale" content="${lang === "ar" ? "ar_EG" : "en_GB"}">
 ${meta}<meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="${up}site.css">
+<link rel="stylesheet" href="${up}site.css?v=${CSSV}">
 ${extra}</head>
 <body>
 <header class="hd">
@@ -149,7 +154,7 @@ if (fs.existsSync(path.join(ROOT, "sitemap.xml"))) {
 const lastmod = {};
 const write = (rel, html) => {
   const f = path.join(ROOT, rel);
-  const plain = s => s.replace(/© \d{4}/g, "");
+  const plain = s => s.replace(/© \d{4}/g, "").replace(/site\.css(\?v=\w+)?/g, "");
   const same = fs.existsSync(f) && plain(fs.readFileSync(f, "utf8")) === plain(html);
   const url = BASE + rel.replace(/index\.html$/, "");
   lastmod[url] = (same && old[url]) || TODAY;
