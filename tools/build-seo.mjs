@@ -102,6 +102,7 @@ const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(
 const PERSON = { "@type": "Person", "@id": BASE + "#person", name: NAME, url: BASE };
 
 // The version changes with the file, so browsers never pair a new page with an old saved stylesheet.
+const TRACKV = createHash("sha1").update(fs.readFileSync(path.join(ROOT, "track.js"))).digest("hex").slice(0, 8);
 const CSSV = createHash("sha1").update(fs.readFileSync(path.join(ROOT, "site.css"))).digest("hex").slice(0, 8);
 
 // The same floating menu as the homepage.
@@ -134,6 +135,7 @@ ${alt}<link rel="icon" type="image/png" sizes="48x48" href="${up}icon-square-48.
 <meta property="og:locale" content="${lang === "ar" ? "ar_EG" : "en_GB"}">
 ${meta}<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${up}site.css?v=${CSSV}">
+<script defer src="${up}track.js?v=${TRACKV}"></script>
 ${extra}</head>
 <body>
 <header class="hd">
@@ -154,7 +156,7 @@ if (fs.existsSync(path.join(ROOT, "sitemap.xml"))) {
 const lastmod = {};
 const write = (rel, html) => {
   const f = path.join(ROOT, rel);
-  const plain = s => s.replace(/© \d{4}/g, "").replace(/site\.css(\?v=\w+)?/g, "");
+  const plain = s => s.replace(/© \d{4}/g, "").replace(/site\.css(\?v=\w+)?/g, "").replace(/\n<script defer src="[^"]*track\.js[^>]*><\/script>/g, "");
   const same = fs.existsSync(f) && plain(fs.readFileSync(f, "utf8")) === plain(html);
   const url = BASE + rel.replace(/index\.html$/, "");
   lastmod[url] = (same && old[url]) || TODAY;

@@ -43,6 +43,7 @@ button.on{background:#000;color:#fff}
  <section><h2>Where visitors came from</h2><div id="refs"></div><h2 style="margin-top:28px">Device</h2><div id="devs"></div><h2 style="margin-top:28px">Contact clicks</h2><div id="clicks"></div></section>
 </div>
 <section><h2>Projects opened <i>Most viewed first</i></h2><div id="projs"></div></section>
+<section><h2>Journal articles <i>Most read first</i></h2><div id="arts"></div></section>
 <section><h2>Downloads <i>Each plug-in</i></h2><div id="dls"></div></section>
 <section><h2>This device</h2>
  <p class="note">Your own visits shouldn't count. Press the button on every phone and computer you use to view the site. It only affects that browser.</p>
@@ -53,7 +54,7 @@ button.on{background:#000;color:#fff}
 const NS="ibrahimkilany-site",G="https://abacus.jasoncameron.dev/get/"+NS+"/";
 const me=document.getElementById("me"),setMe=()=>{const off=!!localStorage.getItem("ik-notrack");me.textContent=off?"✓ This device is not counted — count it again":"Don't count my visits on this device";me.classList.toggle("on",off)};
 me.onclick=()=>{localStorage.getItem("ik-notrack")?localStorage.removeItem("ik-notrack"):localStorage.setItem("ik-notrack","1");setMe()};setMe();
-const PAGES=[["home","Home"],["work","Work"],["about","About"],["brief","Brief"],["assets","Assets"],["contact","Contact"],["nda","Confidential"],["resume","Résumé"]];
+const PAGES=[["home","Home"],["work","Work"],["about","About"],["brief","Brief"],["assets","Assets"],["contact","Contact"],["nda","Confidential"],["resume","Résumé"],["journal","Journal"],["journal-ar","Journal (Arabic)"],["plugins","Plug-ins page"]];
 const REFS=[["direct","Direct / typed"],["shortlink","is.gd short link"],["instagram","Instagram"],["linkedin","LinkedIn"],["behance","Behance"],["google","Google"],["whatsapp","WhatsApp"],["facebook","Facebook"],["x","X"],["other","Other sites"]];
 const DEVS=[["phone","Phone / tablet"],["desktop","Desktop"]];
 const CLICKS=[["hire","Hire me"],["email","Email"],["resume","Résumé"]];
@@ -70,7 +71,8 @@ const rows=(el,items,vals,sort)=>{let z=items.map((x,i)=>[x[1],vals[i]]);if(sort
  document.getElementById(el).innerHTML=z.map(([n,v])=>`<div class="row${v?"":" z"}"><span>${n}</span><span class="bar"><i style="width:${v/mx*100}%"></i></span><b>${v}</b></div>`).join("")};
 (async()=>{
  const ids=await fetch("./index.html",{cache:"no-store"}).then(r=>r.text()).then(t=>[...t.matchAll(/id:"([a-z0-9-]+)",name:"([^"]+)"/g)].map(m=>[m[1],m[2]])).catch(()=>[]);
- total=4+DAYS.length+PAGES.length+REFS.length+DEVS.length+CLICKS.length+ids.length+DL.length;
+ const arts=await fetch("./sitemap.xml",{cache:"no-store"}).then(r=>r.text()).then(t=>[...t.matchAll(/<loc>[^<]*?\/(ar\/)?journal\/([a-z0-9-]+)\/<\/loc>/g)].map(m=>[(m[1]?"ar-":"")+m[2],m[2].replace(/-/g," ")+(m[1]?" (Arabic)":"")])).catch(()=>[]);
+ total=arts.length+4+DAYS.length+PAGES.length+REFS.length+DEVS.length+CLICKS.length+ids.length+DL.length;
  const [v,n,d,b]=await many(["visits","new-visitors","downloads","brief-sent"]);
  [["k-visits",v],["k-new",n],["k-dl",d],["k-brief",b]].forEach(([i,x])=>document.getElementById(i).textContent=x);
  const dv=await many(DAYS.map(x=>"day-"+x));const mx=Math.max(1,...dv);
@@ -80,6 +82,7 @@ const rows=(el,items,vals,sort)=>{let z=items.map((x,i)=>[x[1],vals[i]]);if(sort
  rows("devs",DEVS,await many(DEVS.map(x=>"dev-"+x[0])));
  rows("clicks",CLICKS,await many(CLICKS.map(x=>"click-"+x[0])));
  rows("projs",ids,await many(ids.map(x=>"proj-"+x[0])),true);
+ rows("arts",arts,await many(arts.map(x=>"art-"+x[0])),true);
  rows("dls",DL,await many(DL.map(x=>"dl-"+x[0])),true);
  prog.textContent="Updated "+new Date().toLocaleString();
 })();
