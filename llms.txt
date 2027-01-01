@@ -13,7 +13,14 @@ Currently Senior Brand Designer / Art Director at TGP International. Open to pro
 
 ## Journal
 
+- [How to write a brand identity brief (with a template)](https://ibrahimskilany.github.io/ibrahim-kilany-site/journal/brand-identity-brief/): Seven questions that make a brand identity project run on time, with weak and better examples, a fill-in template and questions to ask the designer.
+- [Packaging artwork checklist: is your file ready to print?](https://ibrahimskilany.github.io/ibrahim-kilany-site/journal/packaging-print-ready-checklist/): What to check before packaging goes to press: dieline, bleed, ink, images, Arabic and English text, barcodes, finishes and the final PDF.
+- [How to choose an Arabic typeface for your brand](https://ibrahimskilany.github.io/ibrahim-kilany-site/journal/choose-arabic-typeface-for-brand/): Naskh, Kufi or modern sans? How to pick an Arabic typeface by the job it does, test it with real words, pair it with the Latin and avoid licence surprises.
 - [How to design a bilingual Arabic–English brand identity](https://ibrahimskilany.github.io/ibrahim-kilany-site/journal/bilingual-arabic-english-brand-identity/): A working method for identities that have to read as one brand in Arabic and in English: pick the lead script, match the proportions that matter, keep each script true to itself, and test both in real use.
+- [كيف تكتب بريف الهوية البصرية (مع نموذج جاهز)](https://ibrahimskilany.github.io/ibrahim-kilany-site/ar/journal/brand-identity-brief/): سبعة أسئلة تجعل مشروع الهوية يسير في موعده، مع أمثلة ضعيفة وأخرى أفضل، ونموذج قصير، وأسئلة تطرحها على المصمم.
+- [قائمة مراجعة تصميم العبوات قبل الطباعة](https://ibrahimskilany.github.io/ibrahim-kilany-site/ar/journal/packaging-print-ready-checklist/): ما الذي تراجعه قبل إرسال العبوة إلى المطبعة: مخطط القص، وهامش القص، والأحبار، والصور، والنص العربي والإنجليزي، والباركود، والتشطيبات، وملف PDF النهائي.
+- [كيف تختار خطًا عربيًا لعلامتك التجارية](https://ibrahimskilany.github.io/ibrahim-kilany-site/ar/journal/choose-arabic-typeface-for-brand/): نسخي أم كوفي أم مبسّط؟ كيف تختار الخط العربي بحسب مهمته، وتختبره بكلمات حقيقية، وتوفّق بينه وبين اللاتيني، وتتجنب مفاجآت الرخص.
+- [كيف تصمّم هوية بصرية ثنائية اللغة بالعربية والإنجليزية](https://ibrahimskilany.github.io/ibrahim-kilany-site/ar/journal/bilingual-arabic-english-brand-identity/): طريقة عملية لهوية تُقرأ كعلامة واحدة بالعربية والإنجليزية: حدّد اللغة القائدة، ووازن النِّسب المهمة، واحترم طبيعة كل كتابة، واختبر النسختين في الواقع.
 
 ## Case studies
 
@@ -44,4 +51,4 @@ Currently Senior Brand Designer / Art Director at TGP International. Open to pro
 
 ## Optional
 
-- [Free InDesign plug-ins](https://ibrahimskilany.github.io/ibrahim-kilany-site/#assets): 23 free Adobe InDesign plug-ins for layout, print, type and colour
+- [Free InDesign plug-ins](https://ibrahimskilany.github.io/ibrahim-kilany-site/plugins/): 23 free Adobe InDesign plug-ins for layout, print, type and colour
