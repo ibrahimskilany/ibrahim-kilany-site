@@ -128,22 +128,25 @@ const SHORT = {
 const pad = (n, w = 3) => String(n).padStart(w, "0");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/* Read section titles, fields and buttons from each plug-in's main.js for the panel figure. */
-function panelSketch(folder) {
-  const src = fs.readFileSync(path.join(ROOT, "plugins", folder, "main.js"), "utf8");
-  const body = src.slice(src.indexOf("sections:"));
-  const chunks = body.split(/\{\s*\n\s*title: "/).slice(1);
-  return chunks.map((c) => {
-    const title = c.slice(0, c.indexOf('"'));
-    const actPart = c.indexOf("actions:") >= 0 ? c.slice(c.indexOf("actions:")) : "";
-    const fieldPart = actPart ? c.slice(0, c.indexOf("actions:")) : c;
-    const fields = [...fieldPart.matchAll(/type: "(number|select|text|checkbox|textarea)", label: "([^"]*)"/g)].map((m) => ({ type: m[1], label: m[2] }));
-    const fields2 = [...fieldPart.matchAll(/label: "([^"]*)"[^}]*?type: "?(\w+)/g)];
-    void fields2;
-    const actions = [...actPart.matchAll(/\{ label: "([^"]+)"(, cta: true)?/g)].map((m) => ({ label: m[1], cta: !!m[2] }));
-    const ids = [...fieldPart.matchAll(/\{ id: "\w+", type: "(\w+)", label: "([^"]*)"/g)].map((m) => ({ type: m[1], label: m[2] }));
-    return { title, fields: ids.length ? ids : fields, actions };
-  });
+/* Read the real panel layout by loading each plug-in with a stand-in for InDesign. */
+function panelSchema(folder) {
+  const dir = path.join(ROOT, "plugins", folder);
+  const names = new Proxy({}, { get: (t, k) => String(k) });
+  const indesign = new Proxy({ app: { documents: { length: 0 }, selection: [] } }, { get: (t, k) => (k in t ? t[k] : names) });
+  const cache = {};
+  let schema;
+  const load = (id) => {
+    const name = id.replace("./", "");
+    if (name === "indesign") return indesign;
+    if (name === "uxp" || name === "os") return {};
+    if (cache[name]) return cache[name].exports;
+    const m = (cache[name] = { exports: {} });
+    new Function("require", "module", "exports", fs.readFileSync(path.join(dir, name), "utf8"))(load, m, m.exports);
+    if (name === "lib.js") m.exports.startPanel = (make) => { schema = make(); };
+    return m.exports;
+  };
+  load("main.js");
+  return schema;
 }
 
 function fontFaces() {
@@ -239,17 +242,33 @@ background:linear-gradient(#000,#000) 0 0/7px 1px,linear-gradient(#000,#000) 0 0
 
 /* panel sketch */
 .fig .stage{background:#f3f3f3;padding:5mm 7mm;height:74mm;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
-.pn{width:100%;background:#fff;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.08);padding:9px 10px 6px}
-.pn .t{font:500 7pt/1 var(--f);text-transform:uppercase;display:flex;justify-content:space-between}
-.pn .t i{font-style:normal;color:var(--mute)}
-.pn .sec{border-top:1px solid #efefef;margin-top:7px;padding-top:6px}
-.pn .sh{font:500 5pt/1 var(--f);text-transform:uppercase;color:var(--mute);margin-bottom:4px;letter-spacing:.02em}
-.pn .fl{display:flex;gap:4px;margin-bottom:4px}
-.pn .f{flex:1;height:9px;border-radius:2px;background:#f2f2f2;font:300 4.2pt/9px var(--f);color:#999;padding:0 3px;white-space:nowrap;overflow:hidden}
-.pn .f.c{flex:none;width:7px;background:none;box-shadow:inset 0 0 0 .6px #bbb}
-.pn .bt{display:flex;flex-wrap:wrap;gap:3px}
-.pn .b{font:500 4.4pt/1 var(--f);text-transform:uppercase;border-radius:99px;padding:2.5px 6px;box-shadow:inset 0 0 0 .6px #000}
-.pn .b.cta{background:#000;color:#fff}
+.fig .stage{padding:4mm 6mm}
+.pn{width:100%;height:100%;background:#fff;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.08);display:flex;flex-direction:column;overflow:hidden}
+.pn .pgc{flex:1;min-height:0;overflow:hidden;padding:9px 10px 0}
+.pn .t{font:500 7pt/1 var(--f);text-transform:uppercase}
+.pn .st{font:300 4.6pt/1.25 var(--f);color:#777;margin-top:3px}
+.pn .seg{display:flex;box-shadow:inset 0 0 0 .6px #bbb;border-radius:2.5px;overflow:hidden;height:9.5px}
+.pn .seg span{flex:1;font:300 4.2pt/9.5px var(--f);text-align:center;color:#666;border-right:.6px solid #bbb;white-space:nowrap}
+.pn .seg span:last-child{border-right:0}
+.pn .seg .on{background:#000;color:#fff;font-weight:500}
+.pn .sec{border-top:1px solid #e6e6e6;padding:5px 0}
+.pn .units{margin:6px 0 7px}
+.pn .sh{font:500 5.2pt/1 var(--f);display:flex;justify-content:space-between}
+.pn .sh i{font-style:normal;font-size:6.5pt;line-height:.8}
+.pn .bd{padding-top:5px}
+.pn .rw{display:flex;gap:5px;align-items:flex-end}
+.pn .rw>*{flex:1;min-width:0}
+.pn .fd{margin-bottom:4px}
+.pn .lb{font:300 4pt/1.2 var(--f);color:#777;margin-bottom:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn .f{height:9px;border-radius:2px;background:#f2f2f2;font:300 4.2pt/9px var(--f);color:#444;padding:0 3px;white-space:nowrap;overflow:hidden;display:flex;justify-content:space-between}
+.pn .f b{font-weight:300;overflow:hidden;text-overflow:ellipsis}
+.pn .ck{display:flex;align-items:center;gap:3.5px;font:300 4.4pt/1.2 var(--f);color:#333;min-height:9px;white-space:nowrap;overflow:hidden}
+.pn .ck i{flex:none;width:6.5px;height:6.5px;border-radius:1.5px;box-shadow:inset 0 0 0 .6px #999}
+.pn .ck.on i{background:#000;box-shadow:none}
+.pn .bt{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.pn .b{flex:1 1 auto;text-align:center;font:500 4.5pt/1 var(--f);border-radius:2.5px;padding:3.2px 5px;box-shadow:inset 0 0 0 .6px #999;white-space:nowrap}
+.pn .b.cta{flex-basis:90%;background:#000;color:#fff;box-shadow:none}
+.pn .sb{flex:none;border-top:1px solid #ddd;background:#f6f6f6;font:300 4.6pt/1 var(--f);color:#444;padding:4.5px 10px}
 
 /* install */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm;margin-top:10mm}
@@ -352,14 +371,15 @@ function installPage() {
       <div><div class="lbl" style="color:#000">Windows — Command Prompt</div><pre>"C:\\Program Files\\Common Files\\Adobe\\Adobe Desktop Common\\RemoteComponents\\UPI\\UnifiedPluginInstallerAgent\\UnifiedPluginInstallerAgent.exe" /install %USERPROFILE%\\Downloads\\layoutflow.ccx</pre></div>
     </div>
 
-    <div class="row" style="margin-top:12mm"><div class="lbl">(Use) — Working with the panels</div><div class="lbl">06 notes</div></div>
+    <div class="row" style="margin-top:12mm"><div class="lbl">(Use) — Working with the panels</div><div class="lbl">07 notes</div></div>
     <dl class="mt" style="margin-top:4mm">
       <div><dt>Document</dt><dd style="text-transform:none;font-weight:300;font-size:9pt">Open a document first: buttons act on the active document, page or selection.</dd></div>
       <div><dt>Units</dt><dd style="text-transform:none;font-weight:300;font-size:9pt">Pick mm, cm, in, pt or pc at the top of each panel, independent of the document's rulers.</dd></div>
-      <div><dt>Undo</dt><dd style="text-transform:none;font-weight:300;font-size:9pt">Every button is a single step in Edit ▸ Undo.</dd></div>
+      <div><dt>Sections</dt><dd style="text-transform:none;font-weight:300;font-size:9pt">Click a title to open (+) or close (−) a tool. Scroll for more; the filled button is the main action.</dd></div>
+      <div><dt>Undo</dt><dd style="text-transform:none;font-weight:300;font-size:9pt">Use Edit ▸ Undo. Some InDesign versions record an action as several steps: undo until it is gone.</dd></div>
       <div><dt>Results</dt><dd style="text-transform:none;font-weight:300;font-size:9pt">Lists (preflight, swatches, layers, images) are clickable and jump to the object.</dd></div>
       <div><dt>Layers</dt><dd style="text-transform:none;font-weight:300;font-size:9pt">Marks, stamps and placeholders go on their own layers: hide, lock or delete them at once.</dd></div>
-      <div><dt>Status</dt><dd style="text-transform:none;font-weight:300;font-size:9pt">The line at the foot of each panel says what happened, or what to fix.</dd></div>
+      <div><dt>Status</dt><dd style="text-transform:none;font-weight:300;font-size:9pt">The bar at the foot of each panel is always visible and says what happened, or what to fix.</dd></div>
     </dl>
     <div class="row" style="margin-top:10mm;justify-content:flex-start;gap:14px;align-items:center">
       <a class="btn" href="${BASE}indesign-plugins-all.zip">Download all ${N} ↓</a>
@@ -369,17 +389,34 @@ function installPage() {
 </section>`;
 }
 
+/* The panel as it looks with its first section open. */
 function sketch(i, p) {
-  const secs = panelSketch(pad(i + 1, 2) + "-" + p[0]).slice(0, 3);
-  return `<div class="pn">
-    <div class="t"><span>${esc(p[1])}</span><i>mm ▾</i></div>
-    ${secs.map((s) => `<div class="sec"><div class="sh">${esc(s.title)}</div>
-      ${s.fields.slice(0, 2).map((f) => f.type === "checkbox"
-        ? `<div class="fl"><span class="f c"></span><span class="f" style="background:none;padding:0">${esc(f.label)}</span></div>`
-        : `<div class="fl"><span class="f">${esc(f.label)}</span></div>`).join("")}
-      ${s.actions.length ? `<div class="bt">${s.actions.slice(0, 3).map((a) => `<span class="b ${a.cta ? "cta" : ""}">${esc(a.label)}</span>`).join("")}</div>` : ""}
-    </div>`).join("")}
-  </div>`;
+  const schema = panelSchema(pad(i + 1, 2) + "-" + p[0]);
+  const choices = (f) => (Array.isArray(f.options) ? f.options : []).map((o) => (Array.isArray(o) ? o : [o, o]));
+  const field = (f, inRow) => {
+    if (f.type === "row") return `<div class="rw">${f.fields.map((x) => field(x, true)).join("")}</div>`;
+    if (f.type === "note" || f.type === "output") return "";
+    if (f.type === "checkbox") return `<div class="fd"><div class="ck ${f.value ? "on" : ""}"><i></i>${esc(f.label)}</div></div>`;
+    const label = `<div class="lb">${esc(f.label || "")}${f.unit ? " (mm)" : f.suffix ? ` (${esc(f.suffix)})` : ""}</div>`;
+    if (f.type !== "select") return `<div class="fd">${label}<div class="f"><b>${esc(f.value === undefined || f.value === "" ? f.placeholder || "" : f.value)}</b></div></div>`;
+    const opts = choices(f);
+    const at = Math.max(0, opts.findIndex((o) => String(o[0]) === String(f.value)));
+    // same rule as fitsChoice() in _shared/lib.js
+    if (opts.length > 1 && opts.length < 4 && opts.reduce((n, o) => n + String(o[1]).length, 0) <= (inRow ? 10 : 30)) {
+      return `<div class="fd">${label}<div class="seg">${opts.map((o, n) => `<span class="${n === at ? "on" : ""}">${esc(o[1])}</span>`).join("")}</div></div>`;
+    }
+    return `<div class="fd">${label}<div class="f"><b>${esc(opts.length ? opts[at][1] : f.empty || "Choose…")}</b><span>▾</span></div></div>`;
+  };
+  const buttons = (acts) => {
+    const first = acts.find((a) => a.cta) || (acts.length === 1 ? acts[0] : null);
+    return [...acts].sort((a, b) => (b === first) - (a === first)).map((a) => `<span class="b ${a === first ? "cta" : ""}">${esc(a.label)}</span>`).join("");
+  };
+  const units = JSON.stringify(schema.sections).includes('"unit":true');
+  return `<div class="pn"><div class="pgc">
+    <div class="t">${esc(schema.title)}</div><div class="st">${esc(schema.subtitle || "")}</div>
+    ${units ? `<div class="units"><div class="lb">Units</div><div class="seg"><span class="on">mm</span><span>cm</span><span>in</span><span>pt</span><span>pc</span></div></div>` : `<div class="units"></div>`}
+    ${schema.sections.map((s, n) => `<div class="sec"><div class="sh"><span>${esc(s.title)}</span><i>${n ? "+" : "−"}</i></div>${n ? "" : `<div class="bd">${(s.fields || []).map((f) => field(f)).join("")}${s.actions && s.actions.length ? `<div class="bt">${buttons(s.actions)}</div>` : ""}</div>`}</div>`).join("")}
+  </div><div class="sb">Ready.</div></div>`;
 }
 
 function plugBlock(i, p) {
@@ -459,7 +496,7 @@ function helpPage() {
     ["Marks missing from the PDF", "PrintMarks Pro draws its marks in the slug. Tick “Include slug area” in PDF Print Exporter or in InDesign's export dialog."],
     ["A folder picker on every export", "UXP plug-ins may only write where you allow them to. The picker is a security feature of the platform."],
     ["Arabic text or numbering looks wrong", "Right-to-left composition and Arabic-Indic numbers need InDesign's World-Ready / Middle-Eastern features. Use the Adobe World-Ready Paragraph Composer."],
-    ["Something went wrong", "Edit ▸ Undo once reverses the whole action. The status line in the panel shows the error message."],
+    ["Something went wrong", "Use Edit ▸ Undo until the change is gone. The bar at the foot of the panel shows the error message."],
   ];
   return `
 <section class="pg" id="help">
