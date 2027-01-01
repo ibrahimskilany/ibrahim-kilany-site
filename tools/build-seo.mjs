@@ -108,7 +108,7 @@ const CSSV = createHash("sha1").update(fs.readFileSync(path.join(ROOT, "site.css
 const MENU = [["home", "#home", "Home", "الرئيسية"], ["work", "work/", "Work", "الأعمال"], ["about", "#about", "About", "نبذة"], ["brief", "#brief", "Brief", "البريف"], ["plugins", "#assets", "Assets", "ملفات"], ["contact", "#contact", "Contact", "تواصل"], ["journal", "journal/", "Journal", "المدونة"]];
 const dock = (up, lang, cur) => `<nav class="dock" aria-label="${lang === "ar" ? "القائمة" : "Main"}">${MENU.map(([k, href, en, ar], n) =>
   `<a href="${up}${k === "journal" ? T[lang].base : href}"${k === cur ? ' aria-current="page"' : ""}><sup>0${n + 1}</sup>${lang === "ar" ? ar : en}</a>`).join("")}<span class="clock" id="clock">CAI --:-- --</span></nav>
-<script>{const c=()=>{try{document.getElementById("clock").textContent="CAI "+new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date())}catch(e){}};c();setInterval(c,15000)}</script>`;
+<script>{const c=()=>{try{document.getElementById("clock").textContent="CAI "+new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date())}catch(e){}};c();setInterval(c,15000);const d=document.querySelector(".dock"),a=d.querySelector("[aria-current]");if(a){const r=d.getBoundingClientRect(),o=a.getBoundingClientRect();d.scrollLeft+=o.left+o.width/2-r.left-r.width/2}}</script>`;
 
 function head({ title, desc, url, depth, image = BASE + "img/og.jpg", type = "website", extra = "", lang = "en", alts = null, cur = "", meta = "" }) {
   const t = T[lang];
