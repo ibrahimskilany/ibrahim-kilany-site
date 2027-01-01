@@ -1,81 +1,86 @@
 /* Shared panel styles. Uses the host theme variables so panels follow
-   InDesign's light / dark interface on macOS and Windows. */
+   InDesign's light / dark interface on macOS and Windows.
+   Only plain CSS that UXP supports: no gap, grid, font shorthand or text-transform. */
 body {
   margin: 0;
   padding: 0;
   color: var(--uxp-host-text-color, #ddd);
   background-color: var(--uxp-host-background-color, #323232);
-  font-size: var(--uxp-host-font-size, 12px);
-}
-#app { padding: 10px 12px 16px; }
-
-.header { margin-bottom: 8px; }
-.title { font-size: 15px; font-weight: bold; }
-.subtitle { opacity: 0.7; margin-top: 2px; }
-
-.unitbar { display: flex; flex-direction: row; align-items: center; margin-bottom: 6px; }
-.unitbar .label { margin-right: 8px; }
-.units { width: 70px; }
-
-.section {
-  border-top: 1px solid var(--uxp-host-border-color, #555);
-  padding-top: 8px;
-  margin-top: 8px;
-}
-.section-title {
-  font-weight: bold;
-  text-transform: uppercase;
-  font-size: 11px;
-  letter-spacing: 0.5px;
-  margin-bottom: 6px;
-  opacity: 0.9;
+  font-size: 12px;
 }
 
-.field { margin-bottom: 6px; display: flex; flex-direction: column; }
-.label { font-size: 11px; opacity: 0.85; margin-bottom: 2px; }
-.unit { opacity: 0.6; }
-.input, .select, .textarea { width: 100%; }
-.textarea { min-height: 60px; }
-.inline { display: flex; flex-direction: row; align-items: center; }
-.inline .select { flex: 1 1 auto; }
-.refresh { margin-left: 4px; }
-
-.row { display: flex; flex-direction: row; }
-.row .cell { flex: 1 1 0; margin-right: 6px; }
-.row .cell:last-child { margin-right: 0; }
-
-.actions { display: flex; flex-direction: row; flex-wrap: wrap; margin-top: 4px; }
-.actions sp-button { margin: 0 6px 6px 0; }
-
-.note { font-size: 11px; opacity: 0.65; margin: 2px 0 6px; }
-
-.output {
-  max-height: 220px;
-  overflow-y: auto;
-  border: 1px solid var(--uxp-host-border-color, #555);
-  border-radius: 3px;
-  padding: 2px 0;
-  margin-bottom: 6px;
-}
-.output:empty { display: none; }
-.item { display: flex; flex-direction: row; align-items: center; padding: 3px 6px; font-size: 11px; }
-.item.link { cursor: pointer; }
-.item.link:hover { background-color: rgba(128, 128, 128, 0.2); }
-.item.err { color: #ff6b6b; }
-.item.warn { color: #f5b041; }
-.item.ok { color: #58d68d; }
-.chip {
-  width: 14px; height: 14px; margin-right: 6px; border-radius: 2px;
-  border: 1px solid rgba(128, 128, 128, 0.6);
-}
+/* InDesign never scrolls a panel by itself: .scroll does, above a fixed message bar. */
+#app { height: 100vh; overflow: hidden; }
+.scroll { height: calc(100vh - 44px); overflow-x: hidden; overflow-y: scroll; }
+.page { padding: 12px 12px 24px 12px; }
 
 .status {
-  margin-top: 10px;
-  padding: 6px 8px;
-  border-radius: 3px;
-  font-size: 11px;
-  background-color: rgba(128, 128, 128, 0.15);
+  height: 43px;
+  overflow-y: auto;
+  border-top: 1px solid rgba(128, 128, 128, 0.45);
+  background-color: rgba(128, 128, 128, 0.18);
+  font-size: 12px;
+  line-height: 16px;
+  padding: 5px 12px;
+  box-sizing: border-box;
 }
-.status.ok { color: #58d68d; }
-.status.err { color: #ff6b6b; }
-.status.info { opacity: 0.8; }
+.status.ok { border-top-color: #2d9d78; }
+.status.err { border-top-color: #e34850; background-color: rgba(227, 72, 80, 0.28); }
+
+.title { font-size: 16px; font-weight: bold; }
+.subtitle { font-size: 12px; margin-top: 2px; margin-bottom: 12px; opacity: 0.75; }
+
+.section { border-top: 1px solid rgba(128, 128, 128, 0.45); }
+.section-head {
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  padding: 10px 0; cursor: pointer;
+}
+.section-head:hover { opacity: 0.8; }
+.section-title { font-size: 13px; font-weight: bold; }
+.arrow { font-size: 16px; width: 16px; text-align: center; flex-shrink: 0; }
+.section-body { padding-bottom: 12px; }
+
+.field { margin-bottom: 10px; }
+.label { font-size: 11px; margin-bottom: 4px; opacity: 0.85; }
+.input, .select, .textarea { width: 100%; margin: 0; }
+.textarea { min-height: 70px; }
+
+.row { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-end; margin-right: -8px; }
+.cell { flex: 1 1 90px; min-width: 90px; padding-right: 8px; box-sizing: border-box; }
+
+.toggle { display: flex; flex-direction: row; align-items: center; padding: 3px 0; cursor: pointer; }
+.box {
+  width: 14px; height: 14px; flex-shrink: 0; margin-right: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.9); border-radius: 3px;
+  font-size: 11px; line-height: 14px; text-align: center; color: #fff;
+}
+.toggle.on .box { background-color: #1473e6; border-color: #1473e6; }
+.toggle-text { flex: 1 1 0; font-size: 12px; }
+
+.choice { display: flex; flex-direction: row; border: 1px solid rgba(128, 128, 128, 0.7); border-radius: 4px; overflow: hidden; }
+.seg {
+  flex: 1 1 auto; padding: 5px 4px; text-align: center; font-size: 11px; cursor: pointer;
+  border-right: 1px solid rgba(128, 128, 128, 0.7);
+}
+.seg.last { border-right-width: 0; }
+.seg.on { background-color: #1473e6; color: #fff; }
+
+.actions { display: flex; flex-direction: row; flex-wrap: wrap; margin-right: -6px; margin-top: 4px; }
+.btn {
+  flex: 1 1 auto; margin: 0 6px 6px 0; padding: 7px 10px; text-align: center; font-size: 12px; cursor: pointer;
+  border: 1px solid rgba(128, 128, 128, 0.8); border-radius: 4px; box-sizing: border-box;
+}
+.btn:hover { background-color: rgba(128, 128, 128, 0.25); }
+.btn.main { flex-basis: 90%; background-color: #1473e6; border-color: #1473e6; color: #fff; font-weight: bold; }
+.btn.main:hover { background-color: #0d66d0; }
+
+.note { font-size: 11px; line-height: 15px; margin-bottom: 10px; opacity: 0.8; }
+
+.output { margin-bottom: 10px; border-radius: 3px; background-color: rgba(128, 128, 128, 0.12); }
+.item { display: flex; flex-direction: row; align-items: center; padding: 5px 8px; font-size: 11px; border-left: 3px solid rgba(128, 128, 128, 0.5); }
+.item.link { cursor: pointer; }
+.item.link:hover { background-color: rgba(128, 128, 128, 0.25); }
+.item.err { border-left-color: #e34850; }
+.item.warn { border-left-color: #e68619; }
+.item.ok { border-left-color: #2d9d78; }
+.chip { width: 14px; height: 14px; flex-shrink: 0; margin-right: 6px; border-radius: 2px; border: 1px solid rgba(128, 128, 128, 0.6); }

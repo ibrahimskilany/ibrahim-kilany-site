@@ -55,7 +55,8 @@ then open the panel from **Plugins ▸ _plug-in name_**.
 
 ## Use
 
-- Every action is a single undo step (**Edit ▸ Undo**).
+- Sections fold open and closed; the blue button is the main action. The bar at the bottom always shows the result or the error.
+- An action is a single undo step (**Edit ▸ Undo**) where InDesign supports it; otherwise undo more than once.
 - Measurements follow the **Units** menu at the top of each panel (mm, cm, in, pt, pc),
   whatever the document's own ruler units are.
 - Panels remember your last settings.

@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGINS_DIR = os.path.join(ROOT, "plugins")
 SHARED = os.path.join(ROOT, "_shared")
 DIST = os.path.join(ROOT, "..", "assets", "plugins")
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 MIN_INDESIGN = "18.5.0"  # InDesign 2023 (18.5) and later, macOS and Windows
 
 # folder, id suffix, panel name, category, icon colour, needs file access

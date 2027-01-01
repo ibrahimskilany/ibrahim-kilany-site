@@ -37,9 +37,13 @@ function toArray(c) {
   return out;
 }
 
-/** Compare InDesign enumeration values robustly. */
+/** Compare InDesign enumeration values: UXP needs equals(), === is not reliable. */
 function enumIs(a, b) {
-  return a === b || String(a) === String(b);
+  if (a === b) return true;
+  if (a === null || a === undefined || b === null || b === undefined) return false;
+  try { if (typeof a.equals === "function") return !!a.equals(b); } catch (e) { /* fall through */ }
+  const s = String(a);
+  return s === String(b) && s.indexOf("[object") !== 0;
 }
 
 /** Name of the DOM class of an object ("TextFrame", "Rectangle", ...). */
@@ -115,21 +119,26 @@ async function withPointsAsync(doc, fn) {
   }
 }
 
-/** Run fn as a single Edit > Undo step. */
+/**
+ * Run fn as a single Edit > Undo step where InDesign supports it.
+ * Some versions reject a function in doScript, others ignore it without an
+ * error, so fn is run directly whenever doScript did not start it.
+ */
 function undoable(name, fn) {
   let started = false;
   let result;
   let error = null;
   const wrapped = () => {
+    if (started) return;
     started = true;
     try { result = fn(); } catch (e) { error = e; }
   };
   try {
     app.doScript(wrapped, indesign.ScriptLanguage.UXPSCRIPT, [], indesign.UndoModes.ENTIRE_SCRIPT, name);
   } catch (e) {
-    if (!started) wrapped();
-    else if (!error) error = e;
+    if (started && !error) error = e;
   }
+  wrapped();
   if (error) throw error;
   return result;
 }
@@ -391,26 +400,90 @@ function resolveOptions(f) {
   return (opts || []).map((o) => (Array.isArray(o) ? o : [o, o]));
 }
 
+/* UXP does not reliably report or display select.value, so go through the index. */
+function selectValue(sel) {
+  const opts = sel._opts || [];
+  const i = sel.selectedIndex;
+  if (typeof i === "number" && i >= 0 && opts[i]) return String(opts[i][0]);
+  return sel.value === undefined || sel.value === null ? "" : sel.value;
+}
+
+function chooseOption(sel, value) {
+  const opts = sel._opts || [];
+  let i = opts.findIndex((o) => String(o[0]) === String(value));
+  if (i < 0) i = 0;
+  Array.from(sel.querySelectorAll("option")).forEach((o, n) => {
+    if (n === i) o.setAttribute("selected", ""); else o.removeAttribute("selected");
+  });
+  if (opts[i]) sel.setAttribute("value", String(opts[i][0]));
+  sel.selectedIndex = i;
+}
+
 function fillSelect(sel, f, keep) {
   const opts = resolveOptions(f);
-  const current = keep !== undefined ? keep : sel.value;
+  const current = keep !== undefined ? keep : selectValue(sel);
   while (sel.firstChild) sel.removeChild(sel.firstChild);
   if (!opts.length) opts.push(["", f.empty || "(none)"]);
-  let matched = false;
-  opts.forEach(([value, label]) => {
-    const o = h("option", { value: value }, label);
-    if (String(value) === String(current)) { o.selected = true; o.setAttribute("selected", ""); matched = true; }
-    sel.appendChild(o);
+  opts.forEach(([value, label]) => sel.appendChild(h("option", { value: String(value) }, String(label))));
+  sel._opts = opts;
+  chooseOption(sel, current);
+}
+
+/** A clickable element that also answers to Enter and Space. */
+function clickable(cls, role, text, fn) {
+  const e = h("div", { class: cls, role: role, tabindex: "0" }, text);
+  e.addEventListener("click", fn);
+  e.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " ") { if (ev.preventDefault) ev.preventDefault(); fn(ev); }
   });
-  if (!matched && sel.options && sel.options.length) sel.options[0].selected = true;
-  if (matched) sel.value = current;
+  return e;
+}
+
+/** On/off row. Keeps its state in el.checked, like a checkbox. */
+function makeToggle(text, on, onChange) {
+  const mark = h("div", { class: "box" }, "");
+  const el = clickable("toggle", "checkbox", null, () => { el.setChecked(!el.checked); onChange(el.checked); });
+  el.appendChild(mark);
+  el.appendChild(h("div", { class: "toggle-text" }, text));
+  el.setChecked = (v) => {
+    el.checked = !!v;
+    el.className = "toggle" + (v ? " on" : "");
+    mark.textContent = v ? "✓" : "";
+    el.setAttribute("aria-checked", v ? "true" : "false");
+  };
+  el.setChecked(on);
+  return el;
+}
+
+/** Two or three short choices side by side instead of a menu. */
+function makeChoice(opts, value, onChange) {
+  const el = h("div", { class: "choice", role: "radiogroup" });
+  const parts = opts.map(([v, label]) => clickable("seg", "radio", String(label), () => { el.choose(v); onChange(v); }));
+  parts.forEach((p) => el.appendChild(p));
+  el.choose = (v) => {
+    let i = opts.findIndex((o) => String(o[0]) === String(v));
+    if (i < 0) i = 0;
+    el.chosen = String(opts[i][0]);
+    parts.forEach((p, n) => {
+      p.className = "seg" + (n === i ? " on" : "") + (n === parts.length - 1 ? " last" : "");
+      p.setAttribute("aria-checked", n === i ? "true" : "false");
+    });
+  };
+  el.choose(value);
+  return el;
+}
+
+function fitsChoice(f, inRow) {
+  if (!Array.isArray(f.options) || f.options.length < 2 || f.options.length > 3) return false;
+  const chars = resolveOptions(f).reduce((n, o) => n + String(o[1]).length, 0);
+  return chars <= (inRow ? 10 : 30);
 }
 
 function unitSuffix() { return ui.units; }
 
-function renderField(f) {
+function renderField(f, inRow) {
   if (f.type === "row") {
-    return h("div", { class: "row" }, ...f.fields.map((x) => h("div", { class: "cell" }, renderField(x))));
+    return h("div", { class: "row" }, ...f.fields.map((x) => h("div", { class: "cell" }, renderField(x, true))));
   }
   if (f.type === "note") return h("div", { class: "note" }, f.text);
   if (f.type === "output") {
@@ -421,28 +494,32 @@ function renderField(f) {
 
   const wrap = h("div", { class: "field" });
   const labelText = f.label || "";
-  const label = h("label", { class: "label" }, labelText);
+  const label = h("div", { class: "label" }, labelText);
   let el;
+  let kind = f.type || "text";
 
   if (f.type === "checkbox") {
-    el = h("sp-checkbox", null, labelText);
-    const v = f.persist === false ? !!f.value : stored(f.id, !!f.value);
-    if (v) { el.setAttribute("checked", ""); el.checked = true; }
-    el.addEventListener("change", () => remember(f.id, !!el.checked));
+    el = makeToggle(labelText, f.persist === false ? !!f.value : stored(f.id, !!f.value), (v) => remember(f.id, v));
+    wrap.appendChild(el);
+  } else if (f.type === "select" && fitsChoice(f, inRow)) {
+    kind = "choice";
+    el = makeChoice(resolveOptions(f), f.persist === false ? f.value : stored(f.id, f.value), (v) => {
+      remember(f.id, v);
+      if (f.onChange) f.onChange(v);
+    });
+    wrap.appendChild(label);
     wrap.appendChild(el);
   } else if (f.type === "select") {
     el = h("select", { class: "select" });
-    const v = f.persist === false ? f.value : stored(f.id, f.value);
-    fillSelect(el, f, v);
-    el.addEventListener("change", () => { remember(f.id, el.value); if (f.onChange) f.onChange(el.value); });
+    fillSelect(el, f, f.persist === false ? f.value : stored(f.id, f.value));
+    el.addEventListener("change", () => {
+      const v = selectValue(el);
+      el.setAttribute("value", String(v));
+      remember(f.id, v);
+      if (f.onChange) f.onChange(v);
+    });
     wrap.appendChild(label);
-    if (typeof f.options === "function") {
-      const refresh = h("sp-action-button", { class: "refresh", title: "Refresh list", quiet: true }, "↻");
-      refresh.addEventListener("click", () => fillSelect(el, f));
-      wrap.appendChild(h("div", { class: "inline" }, el, refresh));
-    } else {
-      wrap.appendChild(el);
-    }
+    wrap.appendChild(el);
   } else if (f.type === "textarea") {
     el = h("textarea", { class: "textarea", rows: f.rows || 4, placeholder: f.placeholder || "" });
     el.value = f.persist === false ? (f.value || "") : stored(f.id, f.value || "");
@@ -460,18 +537,76 @@ function renderField(f) {
     el.value = f.persist === false ? (f.value === undefined ? "" : f.value) : stored(f.id, f.value === undefined ? "" : f.value);
     el.addEventListener("input", () => remember(f.id, el.value));
     if (f.unit) {
-      const u = h("span", { class: "unit", "data-unit": "1" }, unitSuffix());
-      label.appendChild(document.createTextNode(" "));
-      label.appendChild(u);
+      label.setAttribute("data-unit-label", labelText);
+      label.textContent = labelText + " (" + unitSuffix() + ")";
     } else if (f.suffix) {
-      label.appendChild(h("span", { class: "unit" }, " " + f.suffix));
+      label.textContent = labelText + " (" + f.suffix + ")";
     }
     wrap.appendChild(label);
     wrap.appendChild(el);
   }
 
-  ui.controls[f.id] = { type: f.type || "text", el: el, def: f };
+  ui.controls[f.id] = { type: kind, el: el, def: f };
   return wrap;
+}
+
+function renderUnits(schema) {
+  const names = ["mm", "cm", "in", "pt", "pc"];
+  ui.units = stored("__units", schema.units || "mm");
+  if (names.indexOf(ui.units) < 0) ui.units = "mm";
+  const pick = makeChoice(names.map((u) => [u, u]), ui.units, (unit) => {
+    const old = UNIT_TO_PT[ui.units];
+    const neu = UNIT_TO_PT[unit];
+    // convert the values that are on screen so they keep their meaning
+    Object.keys(ui.controls).forEach((id) => {
+      const c = ui.controls[id];
+      if (c.def.unit && c.el.value !== "") {
+        const v = parseFloat(c.el.value);
+        if (!isNaN(v)) { c.el.value = String(round(v * old / neu, 3)); remember(id, c.el.value); }
+      }
+    });
+    ui.units = unit;
+    remember("__units", ui.units);
+    Array.from(document.querySelectorAll("[data-unit-label]")).forEach((n) => {
+      n.textContent = n.getAttribute("data-unit-label") + " (" + ui.units + ")";
+    });
+  });
+  return h("div", { class: "field units" }, h("div", { class: "label" }, "Units"), pick);
+}
+
+/** One foldable tool. Sections without buttons hold options or results, so they start open. */
+function renderSection(s, n) {
+  const key = "__open" + n;
+  const hasActions = !!(s.actions && s.actions.length);
+  const main = hasActions && s.actions.some((a) => a.cta);
+  const onlyResults = (s.fields || []).length > 0 && s.fields.every((f) => f.type === "output");
+  let open = onlyResults || !!stored(key, n === 0 || main);
+
+  const arrow = h("div", { class: "arrow" }, "");
+  const head = clickable("section-head", "button", null, () => { paint(!open); remember(key, open); });
+  head.appendChild(h("div", { class: "section-title" }, s.title));
+  head.appendChild(arrow);
+  const body = h("div", { class: "section-body" });
+  const sec = h("div", { class: "section" }, head, body);
+  function paint(v) {
+    open = v;
+    body.style.display = v ? "block" : "none";
+    arrow.textContent = v ? "−" : "+";
+    head.setAttribute("aria-expanded", v ? "true" : "false");
+  }
+
+  if (s.hint) body.appendChild(h("div", { class: "note" }, s.hint));
+  (s.fields || []).forEach((f) => body.appendChild(renderField(f)));
+  if (hasActions) {
+    const bar = h("div", { class: "actions" });
+    const first = s.actions.find((a) => a.cta) || (s.actions.length === 1 ? s.actions[0] : null);
+    s.actions.slice().sort((a, b) => (b === first ? 1 : 0) - (a === first ? 1 : 0)).forEach((a) => {
+      bar.appendChild(clickable("btn" + (a === first ? " main" : ""), "button", a.label, () => runAction(a)));
+    });
+    body.appendChild(bar);
+  }
+  paint(open);
+  return sec;
 }
 
 function mount(schema) {
@@ -480,58 +615,26 @@ function mount(schema) {
   const root = document.getElementById("app");
   while (root.firstChild) root.removeChild(root.firstChild);
 
-  root.appendChild(h("div", { class: "header" },
-    h("div", { class: "title" }, schema.title),
-    schema.subtitle ? h("div", { class: "subtitle" }, schema.subtitle) : null));
+  const page = h("div", { class: "page" });
+  page.appendChild(h("div", { class: "title" }, schema.title));
+  if (schema.subtitle) page.appendChild(h("div", { class: "subtitle" }, schema.subtitle));
 
   const usesUnits = schema.sections.some((s) => JSON.stringify(s.fields || [], (k, v) => (typeof v === "function" ? undefined : v)).indexOf('"unit":true') >= 0);
-  if (usesUnits) {
-    ui.units = stored("__units", schema.units || "mm");
-    const sel = h("select", { class: "select units" });
-    ["mm", "cm", "in", "pt", "pc"].forEach((u) => {
-      const o = h("option", { value: u }, u);
-      if (u === ui.units) { o.selected = true; o.setAttribute("selected", ""); }
-      sel.appendChild(o);
-    });
-    sel.value = ui.units;
-    sel.addEventListener("change", () => {
-      const old = UNIT_TO_PT[ui.units];
-      const neu = UNIT_TO_PT[sel.value];
-      // convert the values that are on screen so they keep their meaning
-      Object.keys(ui.controls).forEach((id) => {
-        const c = ui.controls[id];
-        if (c.def.unit && c.el.value !== "") {
-          const v = parseFloat(c.el.value);
-          if (!isNaN(v)) { c.el.value = String(round(v * old / neu, 3)); remember(id, c.el.value); }
-        }
-      });
-      ui.units = sel.value;
-      remember("__units", ui.units);
-      document.querySelectorAll("[data-unit]").forEach((n) => { n.textContent = ui.units; });
-    });
-    root.appendChild(h("div", { class: "unitbar" }, h("span", { class: "label" }, "Units"), sel));
-  }
+  if (usesUnits) page.appendChild(renderUnits(schema));
+  schema.sections.forEach((s, n) => page.appendChild(renderSection(s, n)));
 
-  schema.sections.forEach((s) => {
-    const sec = h("div", { class: "section" });
-    sec.appendChild(h("div", { class: "section-title" }, s.title));
-    if (s.hint) sec.appendChild(h("div", { class: "note" }, s.hint));
-    (s.fields || []).forEach((f) => sec.appendChild(renderField(f)));
-    if (s.actions && s.actions.length) {
-      const bar = h("div", { class: "actions" });
-      s.actions.forEach((a) => {
-        const b = h("sp-button", { variant: a.cta ? "cta" : "secondary", quiet: a.quiet ? true : null }, a.label);
-        b.addEventListener("click", () => runAction(a));
-        bar.appendChild(b);
-      });
-      sec.appendChild(bar);
-    }
-    root.appendChild(sec);
-  });
-
-  ui.statusEl = h("div", { class: "status" }, "Ready.");
+  // The message bar sits outside the scrolling area, so results are always visible.
+  ui.statusEl = h("div", { class: "status" }, "");
+  root.appendChild(h("div", { class: "scroll" }, page));
   root.appendChild(ui.statusEl);
+  ready();
   if (schema.onMount) { try { schema.onMount(); } catch (e) { console.warn(e); } }
+}
+
+function ready() {
+  let n = 0;
+  try { n = app.documents.length; } catch (e) { /* ignore */ }
+  status(n ? "Ready." : "Open a document to start.", "info");
 }
 
 function refreshSelects() {
@@ -550,6 +653,8 @@ function control(id) {
 function get(id) {
   const c = control(id);
   if (c.type === "checkbox") return !!c.el.checked;
+  if (c.type === "choice") return c.el.chosen;
+  if (c.type === "select") return selectValue(c.el);
   if (c.type === "number") {
     const v = parseFloat(c.el.value);
     if (isNaN(v)) throw new Error('"' + (c.def.label || id) + '" needs a number.');
@@ -568,8 +673,11 @@ function len(id) { return get(id) * UNIT_TO_PT[ui.units]; }
 function set(id, v) {
   const c = control(id);
   if (c.type === "checkbox") {
-    c.el.checked = !!v;
-    if (v) c.el.setAttribute("checked", ""); else c.el.removeAttribute("checked");
+    c.el.setChecked(v);
+  } else if (c.type === "choice") {
+    c.el.choose(v);
+  } else if (c.type === "select") {
+    chooseOption(c.el, v);
   } else {
     c.el.value = String(v);
   }
@@ -629,7 +737,11 @@ function reveal(obj) {
   try { app.select(obj); } catch (e) { try { app.select(target); } catch (e2) { /* ignore */ } }
 }
 
+let busy = false;
+
 async function runAction(a) {
+  if (busy) return;
+  busy = true;
   status("Working…", "info");
   try {
     let res;
@@ -645,6 +757,8 @@ async function runAction(a) {
   } catch (e) {
     console.error(e);
     status((e && e.message) ? e.message : String(e), "err");
+  } finally {
+    busy = false;
   }
 }
 
@@ -657,7 +771,7 @@ function startPanel(schemaFactory) {
       panels: {
         main: {
           create() { if (!mounted) { build(); mounted = true; } },
-          show() { if (!mounted) { build(); mounted = true; } else refreshSelects(); },
+          show() { if (!mounted) { build(); mounted = true; } else { refreshSelects(); ready(); } },
         },
       },
     });
