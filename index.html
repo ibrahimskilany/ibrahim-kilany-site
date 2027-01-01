@@ -75,15 +75,17 @@ body:not(.on-index) .back{display:block}
 .card.open{opacity:1;transform:none;pointer-events:auto}
 .card .top{display:flex;justify-content:space-between;font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);margin-bottom:26px}
 .card .say{margin:0 0 4px;font-size:13px;color:#444;white-space:nowrap}
-@media(max-width:560px){.card .say{font-size:min(13px,calc((100vw - 56px)/27.5));text-align:justify;text-align-last:justify}}
 .card .lead{font:500 15px/1.12 var(--f);letter-spacing:-.025em;margin:0 0 18px}
 .card hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.card dl{margin:0}
+.card dt:not(:first-child){margin-top:24px}
 .card dt{font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);margin-bottom:6px}
 .card dd{margin:0 0 16px;font:500 11px/1.25 var(--f);text-transform:uppercase;letter-spacing:-.01em}
 .card dd small{display:block;font-weight:300;color:#555}
 .card a.lk{border-bottom:1px solid #000}
 .card .fine{display:flex;justify-content:space-between;font:500 10px/1 var(--f);text-transform:uppercase;color:var(--mute);margin-top:6px}
+@media(max-width:560px){.card .fine{flex-direction:column;gap:6px}.card .say{font-size:min(13px,calc((100vw - 56px)/27.5))}}
 
 /* ---------- index (infinite grid) ---------- */
 #index{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
@@ -239,7 +241,7 @@ footer.sf{margin-top:120px;display:flex;justify-content:space-between;font:500 1
  .tag{font-size:10px}
  .tag span:not(:last-child){display:none}.logo{white-space:nowrap;font-size:13px}#loader .c{left:auto;right:var(--g);transform:translateY(-50%)}.coord{top:40px}
  .nx{grid-template-columns:minmax(0,1fr);gap:20px}.next h2{overflow-wrap:break-word}
- .two{grid-template-columns:minmax(0,1fr)}
+ .two{grid-template-columns:minmax(0,1fr);row-gap:8px}
  .menu{justify-content:flex-start;touch-action:pan-x;overscroll-behavior-x:contain}.menu>*{flex:none}
 }
 
@@ -498,7 +500,7 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:
 <nav class="dock" aria-label="Main">
   <div class="card" id="c-about" role="dialog" aria-label="About">
     <div class="top"><span>(About) — Profile</span><span>Art Director</span></div>
-    <p class="lead" style="text-align:justify">A multidisciplinary brand designer spe&shy;cialised in brand identity systems, typog&shy;raphy and visual commu&shy;nication. A designer with an archi&shy;tect’s mindset: I balance creative thinking with tech&shy;nical preci&shy;sion to build clear, pur&shy;poseful, scal&shy;able identities.</p>
+    <p class="lead">A multidisciplinary brand designer specialised in brand identity systems, typography and visual communication. A designer with an architect’s mindset: I balance creative thinking with technical precision to build clear, purposeful, scalable identities.</p>
     <p class="say">Design that tells a brand’s story with clarity and intention.</p>
     <hr>
     <div class="two">
@@ -506,14 +508,14 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:120px;z-index:
         <dt>Services</dt>
         <dd>Brand identity design<br>Visual strategy<br>Logo design<br>Packaging design<br>Digital brand assets<br>Typography &amp; layout<br>Editorial design</dd>
         <dt>Education</dt>
-        <dd>The American University in Cairo<small>BA Graphic Design, Architectural Design minor · 2015 – 2023</small></dd>
+        <dd>The American University in Cairo<small>BA Graphic Design, Architectural Design minor · <span style="white-space:nowrap">2015 – 2023</span></small></dd>
       </dl>
       <dl>
         <dt>Experience</dt>
-        <dd>TGP International, Egypt<small>Senior Brand Designer / Art Director · 11/2026 – present</small></dd>
-        <dd>Binnerstudio, Egypt<small>Art Director · 02/2026 – 11/2026</small></dd>
-        <dd>Aimstyle, UAE<small>Art Director · 04/2026 – 09/2026</small></dd>
-        <dd>7th Avenue, KSA<small>Design Management Partner · 11/2022 – 04/2026</small></dd>
+        <dd>TGP International, Egypt<small>Senior Brand Designer / Art Director · <span style="white-space:nowrap">11/2026 – present</span></small></dd>
+        <dd>Binnerstudio, Egypt<small>Art Director · <span style="white-space:nowrap">02/2026 – 11/2026</span></small></dd>
+        <dd>Aimstyle, UAE<small>Art Director · <span style="white-space:nowrap">04/2026 – 09/2026</span></small></dd>
+        <dd>7th Avenue, KSA<small>Design Management Partner · <span style="white-space:nowrap">11/2022 – 04/2026</span></small></dd>
         <dd><a class="lk" href="resume.html">Full resume →</a></dd>
         <dd><a class="lk" href="journal/">Journal: notes on brand design →</a></dd>
         <dt>Based in</dt>
