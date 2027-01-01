@@ -46,9 +46,6 @@ function head({ title, desc, url, depth, image = BASE + "img/og.jpg", type = "we
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
-<link rel="icon" type="image/png" sizes="32x32" href="${up}favicon-32.png?v=2" media="(prefers-color-scheme: light)">
-<link rel="icon" type="image/png" sizes="32x32" href="${up}favicon-32-dark.png?v=2" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="${up}apple-touch-icon.png?v=2">
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="${NAME}">
 <meta property="og:title" content="${esc(title)}">
@@ -61,7 +58,6 @@ ${extra}</head>
 <body>
 <header class="hd">
   <a class="logo" href="${up}">Ibrahim Kilany</a>
-  <a class="em" href="${up}" aria-label="Home"><img src="${up}img/emblem.png" alt="" width="95" height="108"></a>
   <nav aria-label="Main"><a href="${up}work/">Work</a><a href="${up}journal/">Journal</a><a href="${up}#about">About</a><a href="${up}#contact">Contact</a></nav>
 </header>`;
 }
